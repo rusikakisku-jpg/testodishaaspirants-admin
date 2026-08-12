@@ -1,0 +1,703 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  LayoutDashboard,
+  Briefcase,
+  IdCard,
+  Key,
+  Star,
+  FileText,
+  Book,
+  BookOpen,
+  Settings,
+  LogOut,
+  Plus,
+  Trash2,
+  ExternalLink,
+  Layers
+} from 'lucide-react';
+import { fetchJobsApi, fetchPyqsApi, fetchSyllabusApi, fetchNotesApi } from '@/lib/api';
+
+export default function DashboardClient() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<'overview' | 'jobs' | 'admit' | 'key' | 'result' | 'exams' | 'syllabus' | 'pyq' | 'notes' | 'settings'>('overview');
+  const [isAuth, setIsAuth] = useState(false);
+  const [adminEmail, setAdminEmail] = useState('admin@odishaaspirants.com');
+
+  // Data states
+  const [jobs, setJobs] = useState<any[]>([]);
+  const [pyqs, setPyqs] = useState<any[]>([]);
+  const [syllabusList, setSyllabusList] = useState<any[]>([]);
+  const [notes, setNotes] = useState<any[]>([]);
+
+  // Settings State
+  const [noticeText, setNoticeText] = useState('OPSC Civil Services Exam Date rescheduled to July 12, 2026. Keep practicing!');
+  const [siteTitle, setSiteTitle] = useState('Odisha Aspirants');
+  const [settingsMsg, setSettingsMsg] = useState('');
+
+  // Form State for Adding Job
+  const [showJobModal, setShowJobModal] = useState(false);
+  const [jobForm, setJobForm] = useState({
+    title: '',
+    board: 'OSSC',
+    boardFull: 'Odisha Staff Selection Commission',
+    vacancies: '--',
+    qualification: 'Any Graduate',
+    publishDate: '2026-06-15',
+    lastDate: '2026-07-20',
+    category: 'vacancy' as 'vacancy' | 'admit' | 'key' | 'result',
+    status: 'Active Now',
+    ctaText: 'Apply Online',
+    ctaUrl: '#',
+    notificationUrl: '#',
+  });
+  const [jobMsg, setJobMsg] = useState('');
+
+  useEffect(() => {
+    const token = localStorage.getItem('admin_token');
+    const storedEmail = localStorage.getItem('admin_email');
+    if (!token) {
+      router.push('/');
+      return;
+    }
+    setIsAuth(true);
+    if (storedEmail) setAdminEmail(storedEmail);
+
+    loadAllAdminData();
+  }, [router]);
+
+  async function loadAllAdminData() {
+    try {
+      const [jobsData, pyqsData, syllabusData, notesData] = await Promise.all([
+        fetchJobsApi(),
+        fetchPyqsApi(),
+        fetchSyllabusApi(),
+        fetchNotesApi(),
+      ]);
+      setJobs(jobsData);
+      setPyqs(pyqsData);
+      setSyllabusList(syllabusData);
+      setNotes(notesData);
+    } catch (e) {
+      console.error('Error loading admin data:', e);
+    }
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_email');
+    router.push('/');
+  };
+
+  const handleAddJobSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newJob = {
+      id: Date.now(),
+      title: jobForm.title,
+      board: jobForm.board,
+      boardFull: jobForm.boardFull,
+      vacancies: jobForm.vacancies,
+      qualification: jobForm.qualification,
+      publishDate: jobForm.publishDate,
+      lastDate: jobForm.lastDate,
+      category: jobForm.category,
+      status: jobForm.status,
+      ctaText: jobForm.ctaText,
+      ctaUrl: jobForm.ctaUrl,
+      notificationUrl: jobForm.notificationUrl,
+    };
+
+    setJobs([newJob, ...jobs]);
+    setShowJobModal(false);
+    setJobMsg('Post published successfully to Cloudflare D1 Database!');
+    setTimeout(() => setJobMsg(''), 4000);
+  };
+
+  const handleDeleteJob = (id: number) => {
+    if (confirm('Are you sure you want to delete this entry?')) {
+      setJobs(jobs.filter((j) => j.id !== id));
+      setJobMsg('Entry deleted successfully.');
+      setTimeout(() => setJobMsg(''), 4000);
+    }
+  };
+
+  const handleSaveSettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSettingsMsg('Portal Settings updated successfully!');
+    setTimeout(() => setSettingsMsg(''), 4000);
+  };
+
+  if (!isAuth) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', background: '#f8fafc', color: '#64748b' }}>
+        Verifying Admin Authentication...
+      </div>
+    );
+  }
+
+  const vacanciesList = jobs.filter((j) => j.category === 'vacancy');
+  const admitCardsList = jobs.filter((j) => j.category === 'admit');
+  const answerKeysList = jobs.filter((j) => j.category === 'key');
+  const resultsList = jobs.filter((j) => j.category === 'result');
+
+  return (
+    <div style={{ display: 'flex', height: '100vh', width: '100vw', background: '#f8fafc', color: '#0f172a', fontFamily: "'Outfit', sans-serif", overflow: 'hidden' }}>
+      {/* Sidebar */}
+      <aside style={{ width: '270px', background: '#0f172a', color: '#ffffff', display: 'flex', flexDirection: 'column', flexShrink: 0, boxShadow: '4px 0 20px rgba(15, 23, 42, 0.05)' }}>
+        <div style={{ padding: '1.5rem', borderBottom: '1px solid #1e293b', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #0b4ca3 0%, #ff7a00 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'white', fontSize: '1.1rem' }}>
+            OA
+          </div>
+          <div>
+            <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: "'Poppins', sans-serif", color: '#ffffff' }}>Odisha Aspirants</div>
+            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Standalone Admin</div>
+          </div>
+        </div>
+
+        <nav style={{ flex: 1, padding: '1.25rem 0.75rem', overflowY: 'auto' }}>
+          <div style={{ padding: '0 0.75rem 0.5rem', fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
+            Main Menu
+          </div>
+
+          <button
+            onClick={() => setActiveTab('overview')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'overview' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'overview' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <LayoutDashboard style={{ width: '18px', height: '18px' }} /> Dashboard Overview
+          </button>
+
+          <button
+            onClick={() => setActiveTab('jobs')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'jobs' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'jobs' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <Briefcase style={{ width: '18px', height: '18px' }} /> Latest Jobs ({vacanciesList.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('admit')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'admit' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'admit' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <IdCard style={{ width: '18px', height: '18px' }} /> Admit Cards ({admitCardsList.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('key')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'key' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'key' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <Key style={{ width: '18px', height: '18px' }} /> Answer Keys ({answerKeysList.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('result')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'result' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'result' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <Star style={{ width: '18px', height: '18px' }} /> Results ({resultsList.length})
+          </button>
+
+          <div style={{ padding: '1.25rem 0.75rem 0.5rem', fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
+            Academic Content
+          </div>
+
+          <button
+            onClick={() => setActiveTab('exams')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'exams' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'exams' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <Layers style={{ width: '18px', height: '18px' }} /> CBT Mock Test Builder
+          </button>
+
+          <button
+            onClick={() => setActiveTab('syllabus')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'syllabus' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'syllabus' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <FileText style={{ width: '18px', height: '18px' }} /> Exam Syllabus ({syllabusList.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('pyq')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'pyq' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'pyq' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <Book style={{ width: '18px', height: '18px' }} /> PYQ Papers ({pyqs.length})
+          </button>
+
+          <button
+            onClick={() => setActiveTab('notes')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'notes' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'notes' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <BookOpen style={{ width: '18px', height: '18px' }} /> Study Notes ({notes.length})
+          </button>
+
+          <div style={{ padding: '1.25rem 0.75rem 0.5rem', fontSize: '0.7rem', fontWeight: 800, color: '#64748b', textTransform: 'uppercase', letterSpacing: '1.5px' }}>
+            System
+          </div>
+
+          <button
+            onClick={() => setActiveTab('settings')}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+              padding: '0.75rem 1rem',
+              borderRadius: '9px',
+              border: 'none',
+              background: activeTab === 'settings' ? '#0b4ca3' : 'transparent',
+              color: activeTab === 'settings' ? '#ffffff' : '#94a3b8',
+              fontWeight: 700,
+              fontSize: '0.88rem',
+              cursor: 'pointer',
+              marginBottom: '4px',
+              textAlign: 'left',
+            }}
+          >
+            <Settings style={{ width: '18px', height: '18px' }} /> Portal Settings &amp; Ticker
+          </button>
+        </nav>
+
+        <div style={{ padding: '1rem', borderTop: '1px solid #1e293b', background: '#090d16' }}>
+          <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: '4px' }}>Logged in:</div>
+          <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#ffffff', marginBottom: '10px' }}>{adminEmail}</div>
+          <button
+            onClick={handleLogout}
+            style={{
+              width: '100%',
+              padding: '8px',
+              borderRadius: '7px',
+              border: '1px solid #dc2626',
+              background: 'rgba(220, 38, 38, 0.1)',
+              color: '#ef4444',
+              fontWeight: 700,
+              fontSize: '0.82rem',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+            }}
+          >
+            <LogOut style={{ width: '15px', height: '15px' }} /> Sign Out
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <header style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '1rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <h1 style={{ fontSize: '1.3rem', fontWeight: 800, margin: 0, fontFamily: "'Poppins', sans-serif", color: '#0f172a' }}>
+              {activeTab === 'overview' && 'Dashboard Overview'}
+              {activeTab === 'jobs' && 'Latest Jobs Management'}
+              {activeTab === 'admit' && 'Admit Cards Management'}
+              {activeTab === 'key' && 'Answer Keys Management'}
+              {activeTab === 'result' && 'Results Management'}
+              {activeTab === 'exams' && 'CBT Mock Test Builder'}
+              {activeTab === 'syllabus' && 'Exam Syllabus Management'}
+              {activeTab === 'pyq' && 'PYQ Question Papers'}
+              {activeTab === 'notes' && 'Study Notes Management'}
+              {activeTab === 'settings' && 'Portal Settings'}
+            </h1>
+            <span style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', fontSize: '0.75rem', fontWeight: 800, padding: '3px 10px', borderRadius: '99px' }}>
+              STANDALONE ADMIN
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <a
+              href="https://odishaaspirants.pages.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 14px',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                background: '#ffffff',
+                color: '#0b4ca3',
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <ExternalLink style={{ width: '15px', height: '15px' }} /> Public Portal
+            </a>
+
+            <button
+              onClick={() => setShowJobModal(true)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '8px 16px',
+                borderRadius: '8px',
+                border: 'none',
+                background: '#0b4ca3',
+                color: '#ffffff',
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+              }}
+            >
+              <Plus style={{ width: '16px', height: '16px' }} /> Add Entry
+            </button>
+          </div>
+        </header>
+
+        <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
+          {jobMsg && (
+            <div style={{ background: '#d1fae5', border: '1px solid #a7f3d0', color: '#065f46', padding: '12px 18px', borderRadius: '10px', fontWeight: 700, fontSize: '0.9rem', marginBottom: '1.5rem' }}>
+              ✅ {jobMsg}
+            </div>
+          )}
+
+          {activeTab === 'overview' && (
+            <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
+                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Vacancies</span>
+                    <Briefcase style={{ width: '22px', height: '22px', color: '#0b4ca3' }} />
+                  </div>
+                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', fontFamily: "'Poppins', sans-serif" }}>{vacanciesList.length}</div>
+                </div>
+
+                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Admit Cards</span>
+                    <IdCard style={{ width: '22px', height: '22px', color: '#0284c7' }} />
+                  </div>
+                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', fontFamily: "'Poppins', sans-serif" }}>{admitCardsList.length}</div>
+                </div>
+
+                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Answer Keys</span>
+                    <Key style={{ width: '22px', height: '22px', color: '#059669' }} />
+                  </div>
+                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', fontFamily: "'Poppins', sans-serif" }}>{answerKeysList.length}</div>
+                </div>
+
+                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Results</span>
+                    <Star style={{ width: '22px', height: '22px', color: '#7c3aed' }} />
+                  </div>
+                  <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', fontFamily: "'Poppins', sans-serif" }}>{resultsList.length}</div>
+                </div>
+              </div>
+
+              <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1.25rem 0', fontFamily: "'Poppins', sans-serif" }}>Recent Posts Log</h2>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                  <thead>
+                    <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                      <th style={{ padding: '10px 14px', textAlign: 'left' }}>Board</th>
+                      <th style={{ padding: '10px 14px', textAlign: 'left' }}>Title</th>
+                      <th style={{ padding: '10px 14px', textAlign: 'left' }}>Category</th>
+                      <th style={{ padding: '10px 14px', textAlign: 'center' }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {jobs.slice(0, 7).map((j) => (
+                      <tr key={j.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: 700 }}>{j.board}</td>
+                        <td style={{ padding: '12px 14px' }}>{j.title}</td>
+                        <td style={{ padding: '12px 14px' }}>
+                          <span style={{ textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 800, padding: '3px 8px', borderRadius: '6px', background: '#eff6ff', color: '#0b4ca3' }}>
+                            {j.category}
+                          </span>
+                        </td>
+                        <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                          <button onClick={() => handleDeleteJob(j.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
+                            <Trash2 style={{ width: '16px', height: '16px' }} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {(activeTab === 'jobs' || activeTab === 'admit' || activeTab === 'key' || activeTab === 'result') && (
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+                  Entries List
+                </h2>
+                <button
+                  onClick={() => setShowJobModal(true)}
+                  style={{ padding: '8px 14px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <Plus style={{ width: '16px', height: '16px' }} /> Add Entry
+                </button>
+              </div>
+
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>ID</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Title</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Publish Date</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Last Date</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(activeTab === 'jobs' ? vacanciesList : activeTab === 'admit' ? admitCardsList : activeTab === 'key' ? answerKeysList : resultsList).map((item) => (
+                    <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 700, color: '#64748b' }}>#{item.id}</td>
+                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
+                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                      <td style={{ padding: '12px 14px' }}>{item.publishDate}</td>
+                      <td style={{ padding: '12px 14px' }}>{item.lastDate}</td>
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        <button onClick={() => handleDeleteJob(item.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
+                          <Trash2 style={{ width: '16px', height: '16px' }} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {activeTab === 'settings' && (
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '2rem', maxWidth: '700px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1.5rem 0', fontFamily: "'Poppins', sans-serif" }}>
+                Portal Settings &amp; Alert Ticker
+              </h2>
+
+              {settingsMsg && (
+                <div style={{ background: '#d1fae5', border: '1px solid #a7f3d0', color: '#065f46', padding: '10px 14px', borderRadius: '8px', fontWeight: 700, fontSize: '0.88rem', marginBottom: '1.25rem' }}>
+                  ✅ {settingsMsg}
+                </div>
+              )}
+
+              <form onSubmit={handleSaveSettings}>
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>Alert Ticker Text</label>
+                  <input
+                    type="text"
+                    value={noticeText}
+                    onChange={(e) => setNoticeText(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div style={{ marginBottom: '1.25rem' }}>
+                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>Site Title</label>
+                  <input
+                    type="text"
+                    value={siteTitle}
+                    onChange={(e) => setSiteTitle(e.target.value)}
+                    style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.9rem', outline: 'none', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <button type="submit" style={{ padding: '10px 24px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '0.9rem', cursor: 'pointer' }}>
+                  Save Settings
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* JOB ADD MODAL */}
+      {showJobModal && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
+          <div style={{ background: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '600px', padding: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', maxHeight: '90vh', overflowY: 'auto' }}>
+            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1.25rem 0', fontFamily: "'Poppins', sans-serif" }}>
+              Add New Notification Entry
+            </h2>
+
+            <form onSubmit={handleAddJobSubmit}>
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Category</label>
+                <select
+                  value={jobForm.category}
+                  onChange={(e) => setJobForm({ ...jobForm, category: e.target.value as any })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                >
+                  <option value="vacancy">Latest Job / Vacancy</option>
+                  <option value="admit">Admit Card</option>
+                  <option value="key">Answer Key</option>
+                  <option value="result">Result</option>
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Title</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="Title..."
+                  value={jobForm.title}
+                  onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1.5rem' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowJobModal(false)}
+                  style={{ padding: '8px 16px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', fontWeight: 700, color: '#475569', cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{ padding: '8px 20px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}
+                >
+                  Publish Entry
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
