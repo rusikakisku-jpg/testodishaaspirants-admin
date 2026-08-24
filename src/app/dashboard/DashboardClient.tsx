@@ -655,7 +655,7 @@ export default function DashboardClient() {
                           </span>
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
                             <button
                               onClick={() => handleOpenEditModal(j)}
                               title="Edit Entry"
@@ -664,15 +664,18 @@ export default function DashboardClient() {
                                 background: '#eff6ff',
                                 color: '#1d4ed8',
                                 borderRadius: '6px',
-                                padding: '5px 8px',
+                                padding: '4px 10px',
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                justifyContent: 'center',
+                                gap: '5px',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
                                 transition: 'all 0.15s ease',
                               }}
                             >
-                              <Pencil style={{ width: '15px', height: '15px' }} />
+                              <Pencil size={13} style={{ strokeWidth: 2.5 }} />
+                              <span>Edit</span>
                             </button>
                             <button
                               onClick={() => handleDeleteJob(j.id)}
@@ -682,15 +685,18 @@ export default function DashboardClient() {
                                 background: '#fee2e2',
                                 color: '#dc2626',
                                 borderRadius: '6px',
-                                padding: '5px 8px',
+                                padding: '4px 10px',
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
-                                justifyContent: 'center',
+                                gap: '5px',
+                                fontSize: '0.78rem',
+                                fontWeight: 700,
                                 transition: 'all 0.15s ease',
                               }}
                             >
-                              <Trash2 style={{ width: '15px', height: '15px' }} />
+                              <Trash2 size={13} style={{ strokeWidth: 2.5 }} />
+                              <span>Delete</span>
                             </button>
                           </div>
                         </td>
@@ -739,7 +745,7 @@ export default function DashboardClient() {
                       <td style={{ padding: '12px 14px' }}>{item.publishDate}</td>
                       <td style={{ padding: '12px 14px' }}>{item.lastDate}</td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
                           <button
                             onClick={() => handleOpenEditModal(item)}
                             title="Edit Entry"
@@ -748,15 +754,18 @@ export default function DashboardClient() {
                               background: '#eff6ff',
                               color: '#1d4ed8',
                               borderRadius: '6px',
-                              padding: '5px 8px',
+                              padding: '4px 10px',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
-                              justifyContent: 'center',
+                              gap: '5px',
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
                               transition: 'all 0.15s ease',
                             }}
                           >
-                            <Pencil style={{ width: '15px', height: '15px' }} />
+                            <Pencil size={13} style={{ strokeWidth: 2.5 }} />
+                            <span>Edit</span>
                           </button>
                           <button
                             onClick={() => handleDeleteJob(item.id)}
@@ -766,15 +775,18 @@ export default function DashboardClient() {
                               background: '#fee2e2',
                               color: '#dc2626',
                               borderRadius: '6px',
-                              padding: '5px 8px',
+                              padding: '4px 10px',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
-                              justifyContent: 'center',
+                              gap: '5px',
+                              fontSize: '0.78rem',
+                              fontWeight: 700,
                               transition: 'all 0.15s ease',
                             }}
                           >
-                            <Trash2 style={{ width: '15px', height: '15px' }} />
+                            <Trash2 size={13} style={{ strokeWidth: 2.5 }} />
+                            <span>Delete</span>
                           </button>
                         </div>
                       </td>
