@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutDashboard,
   Briefcase,
@@ -16,13 +16,28 @@ import {
   Plus,
   Trash2,
   ExternalLink,
-  Layers
+  Layers,
 } from 'lucide-react';
 import { fetchJobsApi, fetchPyqsApi, fetchSyllabusApi, fetchNotesApi } from '@/lib/api';
 
+type TabType = 'overview' | 'jobs' | 'admit' | 'key' | 'result' | 'exams' | 'syllabus' | 'pyq' | 'notes' | 'settings';
+
 export default function DashboardClient() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'overview' | 'jobs' | 'admit' | 'key' | 'result' | 'exams' | 'syllabus' | 'pyq' | 'notes' | 'settings'>('overview');
+  const searchParams = useSearchParams();
+
+  const tabParam = searchParams.get('tab') as TabType | null;
+  const validTabs: TabType[] = ['overview', 'jobs', 'admit', 'key', 'result', 'exams', 'syllabus', 'pyq', 'notes', 'settings'];
+  const activeTab: TabType = tabParam && validTabs.includes(tabParam) ? tabParam : 'overview';
+
+  const handleTabChange = (tab: TabType) => {
+    if (tab === 'overview') {
+      router.push('/dashboard');
+    } else {
+      router.push(`/dashboard?tab=${tab}`);
+    }
+  };
+
   const [isAuth, setIsAuth] = useState(false);
   const [adminEmail, setAdminEmail] = useState('admin@odishaaspirants.com');
 
@@ -162,7 +177,7 @@ export default function DashboardClient() {
           </div>
 
           <button
-            onClick={() => setActiveTab('overview')}
+            onClick={() => handleTabChange('overview')}
             style={{
               width: '100%',
               display: 'flex',
@@ -184,7 +199,7 @@ export default function DashboardClient() {
           </button>
 
           <button
-            onClick={() => setActiveTab('jobs')}
+            onClick={() => handleTabChange('jobs')}
             style={{
               width: '100%',
               display: 'flex',
@@ -206,7 +221,7 @@ export default function DashboardClient() {
           </button>
 
           <button
-            onClick={() => setActiveTab('admit')}
+            onClick={() => handleTabChange('admit')}
             style={{
               width: '100%',
               display: 'flex',
@@ -228,7 +243,7 @@ export default function DashboardClient() {
           </button>
 
           <button
-            onClick={() => setActiveTab('key')}
+            onClick={() => handleTabChange('key')}
             style={{
               width: '100%',
               display: 'flex',
@@ -250,7 +265,7 @@ export default function DashboardClient() {
           </button>
 
           <button
-            onClick={() => setActiveTab('result')}
+            onClick={() => handleTabChange('result')}
             style={{
               width: '100%',
               display: 'flex',
@@ -276,7 +291,7 @@ export default function DashboardClient() {
           </div>
 
           <button
-            onClick={() => setActiveTab('exams')}
+            onClick={() => handleTabChange('exams')}
             style={{
               width: '100%',
               display: 'flex',
@@ -298,7 +313,7 @@ export default function DashboardClient() {
           </button>
 
           <button
-            onClick={() => setActiveTab('syllabus')}
+            onClick={() => handleTabChange('syllabus')}
             style={{
               width: '100%',
               display: 'flex',
@@ -320,7 +335,7 @@ export default function DashboardClient() {
           </button>
 
           <button
-            onClick={() => setActiveTab('pyq')}
+            onClick={() => handleTabChange('pyq')}
             style={{
               width: '100%',
               display: 'flex',
@@ -342,7 +357,7 @@ export default function DashboardClient() {
           </button>
 
           <button
-            onClick={() => setActiveTab('notes')}
+            onClick={() => handleTabChange('notes')}
             style={{
               width: '100%',
               display: 'flex',
@@ -368,7 +383,7 @@ export default function DashboardClient() {
           </div>
 
           <button
-            onClick={() => setActiveTab('settings')}
+            onClick={() => handleTabChange('settings')}
             style={{
               width: '100%',
               display: 'flex',
@@ -490,7 +505,10 @@ export default function DashboardClient() {
           {activeTab === 'overview' && (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
-                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <div
+                  onClick={() => handleTabChange('jobs')}
+                  style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', cursor: 'pointer', transition: 'transform 0.15s' }}
+                >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Vacancies</span>
                     <Briefcase style={{ width: '22px', height: '22px', color: '#0b4ca3' }} />
@@ -498,7 +516,10 @@ export default function DashboardClient() {
                   <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', fontFamily: "'Poppins', sans-serif" }}>{vacanciesList.length}</div>
                 </div>
 
-                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <div
+                  onClick={() => handleTabChange('admit')}
+                  style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', cursor: 'pointer', transition: 'transform 0.15s' }}
+                >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Admit Cards</span>
                     <IdCard style={{ width: '22px', height: '22px', color: '#0284c7' }} />
@@ -506,7 +527,10 @@ export default function DashboardClient() {
                   <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', fontFamily: "'Poppins', sans-serif" }}>{admitCardsList.length}</div>
                 </div>
 
-                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <div
+                  onClick={() => handleTabChange('key')}
+                  style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', cursor: 'pointer', transition: 'transform 0.15s' }}
+                >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Answer Keys</span>
                     <Key style={{ width: '22px', height: '22px', color: '#059669' }} />
@@ -514,7 +538,10 @@ export default function DashboardClient() {
                   <div style={{ fontSize: '2rem', fontWeight: 800, color: '#0f172a', fontFamily: "'Poppins', sans-serif" }}>{answerKeysList.length}</div>
                 </div>
 
-                <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <div
+                  onClick={() => handleTabChange('result')}
+                  style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', cursor: 'pointer', transition: 'transform 0.15s' }}
+                >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                     <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>Results</span>
                     <Star style={{ width: '22px', height: '22px', color: '#7c3aed' }} />
@@ -561,7 +588,10 @@ export default function DashboardClient() {
             <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                 <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
-                  Entries List
+                  {activeTab === 'jobs' && 'Latest Jobs (Vacancies)'}
+                  {activeTab === 'admit' && 'Admit Cards'}
+                  {activeTab === 'key' && 'Answer Keys'}
+                  {activeTab === 'result' && 'Results & Merit Lists'}
                 </h2>
                 <button
                   onClick={() => setShowJobModal(true)}
@@ -594,6 +624,120 @@ export default function DashboardClient() {
                         <button onClick={() => handleDeleteJob(item.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
                           <Trash2 style={{ width: '16px', height: '16px' }} />
                         </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {activeTab === 'exams' && (
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+                  CBT Online Mock Test Series Management
+                </h2>
+                <span style={{ background: '#eff6ff', color: '#0b4ca3', padding: '4px 10px', borderRadius: '6px', fontWeight: 700, fontSize: '0.8rem' }}>
+                  Live Tests Active
+                </span>
+              </div>
+              <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: '1.6' }}>
+                Manage full-length online CBT mock tests, test questions, timer durations, negative marking parameters, and answer keys.
+              </p>
+            </div>
+          )}
+
+          {activeTab === 'syllabus' && (
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+                  Exam Syllabus Catalog ({syllabusList.length})
+                </h2>
+              </div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Exam / Post Title</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>PDF File</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {syllabusList.map((item, idx) => (
+                    <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
+                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
+                          View PDF &rarr;
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {activeTab === 'pyq' && (
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+                  Previous Year Question Papers ({pyqs.length})
+                </h2>
+              </div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Paper Title</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Exam Year</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>Download</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pyqs.map((item, idx) => (
+                    <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
+                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                      <td style={{ padding: '12px 14px' }}>{item.year || '2025'}</td>
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
+                          Download &rarr;
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {activeTab === 'notes' && (
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+                  Study Notes &amp; Material ({notes.length})
+                </h2>
+              </div>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Subject</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Topic / Note Title</th>
+                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>Resource</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {notes.map((item, idx) => (
+                    <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.subject || 'General Studies'}</td>
+                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                        <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
+                          Open Note &rarr;
+                        </a>
                       </td>
                     </tr>
                   ))}
