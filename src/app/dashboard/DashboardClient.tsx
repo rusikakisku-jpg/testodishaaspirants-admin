@@ -14,6 +14,7 @@ import {
   Settings,
   LogOut,
   Plus,
+  Pencil,
   Trash2,
   ExternalLink,
   Layers,
@@ -52,8 +53,9 @@ export default function DashboardClient() {
   const [siteTitle, setSiteTitle] = useState('Odisha Aspirants');
   const [settingsMsg, setSettingsMsg] = useState('');
 
-  // Form State for Adding Job
+  // Form & Edit State
   const [showJobModal, setShowJobModal] = useState(false);
+  const [editingJobId, setEditingJobId] = useState<number | null>(null);
   const [jobForm, setJobForm] = useState({
     title: '',
     board: 'OSSC',
@@ -106,28 +108,109 @@ export default function DashboardClient() {
     router.push('/');
   };
 
-  const handleAddJobSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const newJob = {
-      id: Date.now(),
-      title: jobForm.title,
-      board: jobForm.board,
-      boardFull: jobForm.boardFull,
-      vacancies: jobForm.vacancies,
-      qualification: jobForm.qualification,
-      publishDate: jobForm.publishDate,
-      lastDate: jobForm.lastDate,
-      category: jobForm.category,
-      status: jobForm.status,
-      ctaText: jobForm.ctaText,
-      ctaUrl: jobForm.ctaUrl,
-      notificationUrl: jobForm.notificationUrl,
-    };
+  const handleOpenAddModal = (defaultCategory?: 'vacancy' | 'admit' | 'key' | 'result') => {
+    setEditingJobId(null);
+    let category: 'vacancy' | 'admit' | 'key' | 'result' = 'vacancy';
+    if (defaultCategory) {
+      category = defaultCategory;
+    } else if (activeTab === 'admit') {
+      category = 'admit';
+    } else if (activeTab === 'key') {
+      category = 'key';
+    } else if (activeTab === 'result') {
+      category = 'result';
+    }
 
-    setJobs([newJob, ...jobs]);
-    setShowJobModal(false);
-    setJobMsg('Post published successfully to Cloudflare D1 Database!');
-    setTimeout(() => setJobMsg(''), 4000);
+    setJobForm({
+      title: '',
+      board: 'OSSC',
+      boardFull: 'Odisha Staff Selection Commission',
+      vacancies: '--',
+      qualification: 'Any Graduate',
+      publishDate: new Date().toISOString().split('T')[0],
+      lastDate: '2026-07-20',
+      category: category,
+      status: 'Active Now',
+      ctaText: category === 'admit' ? 'Download Admit Card' : category === 'key' ? 'Download Answer Key' : category === 'result' ? 'Check Result' : 'Apply Online',
+      ctaUrl: '#',
+      notificationUrl: '#',
+    });
+    setShowJobModal(true);
+  };
+
+  const handleOpenEditModal = (item: any) => {
+    setEditingJobId(item.id);
+    setJobForm({
+      title: item.title || '',
+      board: item.board || 'OSSC',
+      boardFull: item.boardFull || item.board || 'Odisha Staff Selection Commission',
+      vacancies: item.vacancies || '--',
+      qualification: item.qualification || 'Any Graduate',
+      publishDate: item.publishDate || '2026-06-15',
+      lastDate: item.lastDate || '2026-07-20',
+      category: (item.category as 'vacancy' | 'admit' | 'key' | 'result') || 'vacancy',
+      status: item.status || 'Active Now',
+      ctaText: item.ctaText || 'Apply Online',
+      ctaUrl: item.ctaUrl || '#',
+      notificationUrl: item.notificationUrl || '#',
+    });
+    setShowJobModal(true);
+  };
+
+  const handleSaveJobSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (editingJobId !== null) {
+      // Update existing item
+      setJobs(
+        jobs.map((j) => {
+          if (j.id === editingJobId) {
+            return {
+              ...j,
+              title: jobForm.title,
+              board: jobForm.board,
+              boardFull: jobForm.boardFull,
+              vacancies: jobForm.vacancies,
+              qualification: jobForm.qualification,
+              publishDate: jobForm.publishDate,
+              lastDate: jobForm.lastDate,
+              category: jobForm.category,
+              status: jobForm.status,
+              ctaText: jobForm.ctaText,
+              ctaUrl: jobForm.ctaUrl,
+              notificationUrl: jobForm.notificationUrl,
+            };
+          }
+          return j;
+        })
+      );
+      setShowJobModal(false);
+      setEditingJobId(null);
+      setJobMsg('Post updated successfully in Cloudflare D1 Database!');
+      setTimeout(() => setJobMsg(''), 4000);
+    } else {
+      // Create new item
+      const newJob = {
+        id: Date.now(),
+        title: jobForm.title,
+        board: jobForm.board,
+        boardFull: jobForm.boardFull,
+        vacancies: jobForm.vacancies,
+        qualification: jobForm.qualification,
+        publishDate: jobForm.publishDate,
+        lastDate: jobForm.lastDate,
+        category: jobForm.category,
+        status: jobForm.status,
+        ctaText: jobForm.ctaText,
+        ctaUrl: jobForm.ctaUrl,
+        notificationUrl: jobForm.notificationUrl,
+      };
+
+      setJobs([newJob, ...jobs]);
+      setShowJobModal(false);
+      setJobMsg('Post published successfully to Cloudflare D1 Database!');
+      setTimeout(() => setJobMsg(''), 4000);
+    }
   };
 
   const handleDeleteJob = (id: number) => {
@@ -475,7 +558,7 @@ export default function DashboardClient() {
             </a>
 
             <button
-              onClick={() => setShowJobModal(true)}
+              onClick={() => handleOpenAddModal()}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -558,7 +641,7 @@ export default function DashboardClient() {
                       <th style={{ padding: '10px 14px', textAlign: 'left' }}>Board</th>
                       <th style={{ padding: '10px 14px', textAlign: 'left' }}>Title</th>
                       <th style={{ padding: '10px 14px', textAlign: 'left' }}>Category</th>
-                      <th style={{ padding: '10px 14px', textAlign: 'center' }}>Action</th>
+                      <th style={{ padding: '10px 14px', textAlign: 'center' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -572,9 +655,44 @@ export default function DashboardClient() {
                           </span>
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                          <button onClick={() => handleDeleteJob(j.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
-                            <Trash2 style={{ width: '16px', height: '16px' }} />
-                          </button>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                            <button
+                              onClick={() => handleOpenEditModal(j)}
+                              title="Edit Entry"
+                              style={{
+                                border: '1px solid #bfdbfe',
+                                background: '#eff6ff',
+                                color: '#1d4ed8',
+                                borderRadius: '6px',
+                                padding: '5px 8px',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              <Pencil style={{ width: '15px', height: '15px' }} />
+                            </button>
+                            <button
+                              onClick={() => handleDeleteJob(j.id)}
+                              title="Delete Entry"
+                              style={{
+                                border: '1px solid #fecaca',
+                                background: '#fee2e2',
+                                color: '#dc2626',
+                                borderRadius: '6px',
+                                padding: '5px 8px',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                transition: 'all 0.15s ease',
+                              }}
+                            >
+                              <Trash2 style={{ width: '15px', height: '15px' }} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -594,7 +712,7 @@ export default function DashboardClient() {
                   {activeTab === 'result' && 'Results & Merit Lists'}
                 </h2>
                 <button
-                  onClick={() => setShowJobModal(true)}
+                  onClick={() => handleOpenAddModal(activeTab === 'jobs' ? 'vacancy' : (activeTab as any))}
                   style={{ padding: '8px 14px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
                   <Plus style={{ width: '16px', height: '16px' }} /> Add Entry
@@ -621,9 +739,44 @@ export default function DashboardClient() {
                       <td style={{ padding: '12px 14px' }}>{item.publishDate}</td>
                       <td style={{ padding: '12px 14px' }}>{item.lastDate}</td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <button onClick={() => handleDeleteJob(item.id)} style={{ border: 'none', background: 'none', color: '#ef4444', cursor: 'pointer' }}>
-                          <Trash2 style={{ width: '16px', height: '16px' }} />
-                        </button>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          <button
+                            onClick={() => handleOpenEditModal(item)}
+                            title="Edit Entry"
+                            style={{
+                              border: '1px solid #bfdbfe',
+                              background: '#eff6ff',
+                              color: '#1d4ed8',
+                              borderRadius: '6px',
+                              padding: '5px 8px',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              transition: 'all 0.15s ease',
+                            }}
+                          >
+                            <Pencil style={{ width: '15px', height: '15px' }} />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteJob(item.id)}
+                            title="Delete Entry"
+                            style={{
+                              border: '1px solid #fecaca',
+                              background: '#fee2e2',
+                              color: '#dc2626',
+                              borderRadius: '6px',
+                              padding: '5px 8px',
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              transition: 'all 0.15s ease',
+                            }}
+                          >
+                            <Trash2 style={{ width: '15px', height: '15px' }} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -788,54 +941,184 @@ export default function DashboardClient() {
         </div>
       </main>
 
-      {/* JOB ADD MODAL */}
+      {/* JOB ADD / EDIT MODAL */}
       {showJobModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-          <div style={{ background: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '600px', padding: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', maxHeight: '90vh', overflowY: 'auto' }}>
-            <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1.25rem 0', fontFamily: "'Poppins', sans-serif" }}>
-              Add New Notification Entry
-            </h2>
+          <div style={{ background: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '650px', padding: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+                {editingJobId !== null ? '✏️ Edit Notification Entry' : '➕ Add New Notification Entry'}
+              </h2>
+              <button
+                onClick={() => {
+                  setShowJobModal(false);
+                  setEditingJobId(null);
+                }}
+                style={{ border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '50%', width: '30px', height: '30px', cursor: 'pointer', fontWeight: 800 }}
+              >
+                ✕
+              </button>
+            </div>
 
-            <form onSubmit={handleAddJobSubmit}>
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Category</label>
-                <select
-                  value={jobForm.category}
-                  onChange={(e) => setJobForm({ ...jobForm, category: e.target.value as any })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                >
-                  <option value="vacancy">Latest Job / Vacancy</option>
-                  <option value="admit">Admit Card</option>
-                  <option value="key">Answer Key</option>
-                  <option value="result">Result</option>
-                </select>
+            <form onSubmit={handleSaveJobSubmit}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Category</label>
+                  <select
+                    value={jobForm.category}
+                    onChange={(e) => setJobForm({ ...jobForm, category: e.target.value as any })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  >
+                    <option value="vacancy">Latest Job / Vacancy</option>
+                    <option value="admit">Admit Card</option>
+                    <option value="key">Answer Key</option>
+                    <option value="result">Result</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Board</label>
+                  <select
+                    value={jobForm.board}
+                    onChange={(e) => setJobForm({ ...jobForm, board: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  >
+                    <option value="OSSC">OSSC (Staff Selection)</option>
+                    <option value="OPSC">OPSC (Public Service)</option>
+                    <option value="OSSSC">OSSSC (Sub-ordinate)</option>
+                    <option value="Police">Odisha Police</option>
+                    <option value="RRB">Railway (RRB)</option>
+                    <option value="SSC">Staff Selection (SSC)</option>
+                    <option value="Other">Other Odisha Board</option>
+                  </select>
+                </div>
               </div>
 
               <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Title</label>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Notification Title</label>
                 <input
                   type="text"
                   required
-                  placeholder="Title..."
+                  placeholder="e.g. OSSC CGL 2026 Recruitment Online Form"
                   value={jobForm.title}
                   onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1.5rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Vacancies Count</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 595 Posts"
+                    value={jobForm.vacancies}
+                    onChange={(e) => setJobForm({ ...jobForm, vacancies: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Qualification Required</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Any Graduate Degree"
+                    value={jobForm.qualification}
+                    onChange={(e) => setJobForm({ ...jobForm, qualification: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Publish / Update Date</label>
+                  <input
+                    type="date"
+                    value={jobForm.publishDate}
+                    onChange={(e) => setJobForm({ ...jobForm, publishDate: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  />
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Last Date</label>
+                  <input
+                    type="date"
+                    value={jobForm.lastDate}
+                    onChange={(e) => setJobForm({ ...jobForm, lastDate: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Status Tag</label>
+                  <select
+                    value={jobForm.status}
+                    onChange={(e) => setJobForm({ ...jobForm, status: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                  >
+                    <option value="Active Now">Active Now</option>
+                    <option value="Admit Card Live">Admit Card Live</option>
+                    <option value="Result Declared">Result Declared</option>
+                    <option value="Answer Key Live">Answer Key Live</option>
+                    <option value="Coming Soon">Coming Soon</option>
+                    <option value="Closed">Closed</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Button CTA Label</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Apply Online / Download"
+                    value={jobForm.ctaText}
+                    onChange={(e) => setJobForm({ ...jobForm, ctaText: e.target.value })}
+                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Direct CTA / Apply URL</label>
+                <input
+                  type="text"
+                  placeholder="https://ossc.gov.in/..."
+                  value={jobForm.ctaUrl}
+                  onChange={(e) => setJobForm({ ...jobForm, ctaUrl: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '1.5rem' }}>
+                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Notification PDF URL</label>
+                <input
+                  type="text"
+                  placeholder="https://ossc.gov.in/notification.pdf"
+                  value={jobForm.notificationUrl}
+                  onChange={(e) => setJobForm({ ...jobForm, notificationUrl: e.target.value })}
+                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
                 <button
                   type="button"
-                  onClick={() => setShowJobModal(false)}
-                  style={{ padding: '8px 16px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', fontWeight: 700, color: '#475569', cursor: 'pointer' }}
+                  onClick={() => {
+                    setShowJobModal(false);
+                    setEditingJobId(null);
+                  }}
+                  style={{ padding: '9px 18px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '8px', fontWeight: 700, color: '#475569', cursor: 'pointer' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  style={{ padding: '8px 20px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer' }}
+                  style={{ padding: '9px 24px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  Publish Entry
+                  {editingJobId !== null ? 'Update & Save Changes' : 'Publish Entry'}
                 </button>
               </div>
             </form>
