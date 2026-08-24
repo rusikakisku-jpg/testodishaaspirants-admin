@@ -14,14 +14,50 @@ import {
   Settings,
   LogOut,
   Plus,
-  Pencil,
-  Trash2,
   ExternalLink,
   Layers,
 } from 'lucide-react';
 import { fetchJobsApi, fetchPyqsApi, fetchSyllabusApi, fetchNotesApi } from '@/lib/api';
 
 type TabType = 'overview' | 'jobs' | 'admit' | 'key' | 'result' | 'exams' | 'syllabus' | 'pyq' | 'notes' | 'settings';
+
+// Rock-Solid Pure Inline SVGs for guaranteed rendering across all browsers
+const EditIconSvg = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{ flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' }}
+  >
+    <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    <path d="m15 5 4 4" />
+  </svg>
+);
+
+const TrashIconSvg = () => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{ flexShrink: 0, display: 'inline-block', verticalAlign: 'middle' }}
+  >
+    <path d="M3 6h18" />
+    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+    <line x1="10" x2="10" y1="11" y2="17" />
+    <line x1="14" x2="14" y1="11" y2="17" />
+  </svg>
+);
 
 export default function DashboardClient() {
   const router = useRouter();
@@ -655,47 +691,49 @@ export default function DashboardClient() {
                           </span>
                         </td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                             <button
+                              type="button"
                               onClick={() => handleOpenEditModal(j)}
                               title="Edit Entry"
                               style={{
-                                border: '1px solid #bfdbfe',
+                                border: '1px solid #93c5fd',
                                 background: '#eff6ff',
                                 color: '#1d4ed8',
                                 borderRadius: '6px',
-                                padding: '4px 10px',
+                                padding: '5px 10px',
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '5px',
-                                fontSize: '0.78rem',
+                                fontSize: '0.8rem',
                                 fontWeight: 700,
                                 transition: 'all 0.15s ease',
                               }}
                             >
-                              <Pencil size={13} style={{ strokeWidth: 2.5 }} />
+                              <EditIconSvg />
                               <span>Edit</span>
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleDeleteJob(j.id)}
                               title="Delete Entry"
                               style={{
-                                border: '1px solid #fecaca',
+                                border: '1px solid #fca5a5',
                                 background: '#fee2e2',
                                 color: '#dc2626',
                                 borderRadius: '6px',
-                                padding: '4px 10px',
+                                padding: '5px 10px',
                                 cursor: 'pointer',
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '5px',
-                                fontSize: '0.78rem',
+                                fontSize: '0.8rem',
                                 fontWeight: 700,
                                 transition: 'all 0.15s ease',
                               }}
                             >
-                              <Trash2 size={13} style={{ strokeWidth: 2.5 }} />
+                              <TrashIconSvg />
                               <span>Delete</span>
                             </button>
                           </div>
@@ -745,47 +783,49 @@ export default function DashboardClient() {
                       <td style={{ padding: '12px 14px' }}>{item.publishDate}</td>
                       <td style={{ padding: '12px 14px' }}>{item.lastDate}</td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                           <button
+                            type="button"
                             onClick={() => handleOpenEditModal(item)}
                             title="Edit Entry"
                             style={{
-                              border: '1px solid #bfdbfe',
+                              border: '1px solid #93c5fd',
                               background: '#eff6ff',
                               color: '#1d4ed8',
                               borderRadius: '6px',
-                              padding: '4px 10px',
+                              padding: '5px 10px',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '5px',
-                              fontSize: '0.78rem',
+                              fontSize: '0.8rem',
                               fontWeight: 700,
                               transition: 'all 0.15s ease',
                             }}
                           >
-                            <Pencil size={13} style={{ strokeWidth: 2.5 }} />
+                            <EditIconSvg />
                             <span>Edit</span>
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDeleteJob(item.id)}
                             title="Delete Entry"
                             style={{
-                              border: '1px solid #fecaca',
+                              border: '1px solid #fca5a5',
                               background: '#fee2e2',
                               color: '#dc2626',
                               borderRadius: '6px',
-                              padding: '4px 10px',
+                              padding: '5px 10px',
                               cursor: 'pointer',
                               display: 'inline-flex',
                               alignItems: 'center',
                               gap: '5px',
-                              fontSize: '0.78rem',
+                              fontSize: '0.8rem',
                               fontWeight: 700,
                               transition: 'all 0.15s ease',
                             }}
                           >
-                            <Trash2 size={13} style={{ strokeWidth: 2.5 }} />
+                            <TrashIconSvg />
                             <span>Delete</span>
                           </button>
                         </div>
