@@ -44,7 +44,7 @@ export default function AdminLoginPage() {
     <div style={{
       fontFamily: "'Outfit', sans-serif",
       margin: 0,
-      padding: 0,
+      padding: 'clamp(1rem, 3vw, 2rem) 0.75rem',
       background: 'radial-gradient(circle at 50% 50%, #f8fafc 0%, #e2e8f0 100%)',
       display: 'flex',
       alignItems: 'center',
@@ -52,26 +52,27 @@ export default function AdminLoginPage() {
       minHeight: '100vh',
       color: '#0f172a',
       position: 'relative',
-      overflow: 'hidden'
+      overflowY: 'auto',
+      boxSizing: 'border-box'
     }}>
       {/* Light Ambient Background Lighting */}
       <div style={{ position: 'absolute', width: '350px', height: '350px', background: 'rgba(16, 185, 129, 0.08)', filter: 'blur(80px)', borderRadius: '50%', top: '15%', left: '15%', zIndex: 1, pointerEvents: 'none' }}></div>
       <div style={{ position: 'absolute', width: '450px', height: '450px', background: 'rgba(11, 76, 163, 0.08)', filter: 'blur(100px)', borderRadius: '50%', bottom: '10%', right: '15%', zIndex: 1, pointerEvents: 'none' }}></div>
 
-      <div style={{ width: '100%', maxWidth: '440px', padding: '1.5rem', position: 'relative', zIndex: 2, boxSizing: 'border-box' }}>
+      <div style={{ width: '100%', maxWidth: '440px', padding: '0.5rem', position: 'relative', zIndex: 2, boxSizing: 'border-box' }}>
         <div style={{
-          background: 'rgba(255, 255, 255, 0.85)',
+          background: 'rgba(255, 255, 255, 0.92)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255, 255, 255, 0.6)',
-          borderRadius: '28px',
-          padding: '3rem 2.5rem',
+          border: '1px solid rgba(255, 255, 255, 0.8)',
+          borderRadius: '24px',
+          padding: 'clamp(1.75rem, 5vw, 2.75rem) clamp(1.25rem, 5vw, 2.25rem)',
           boxShadow: '0 20px 40px rgba(15, 23, 42, 0.08)',
           boxSizing: 'border-box'
         }}>
-          <div style={{ textAlign: 'center', marginBottom: '2.2rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <div style={{
-              fontSize: '1.6rem',
+              fontSize: 'clamp(1.25rem, 4vw, 1.55rem)',
               fontWeight: 800,
               color: '#0f172a',
               fontFamily: "'Poppins', sans-serif",
@@ -80,17 +81,27 @@ export default function AdminLoginPage() {
               justifyContent: 'center',
               gap: '10px'
             }}>
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: '#10b981' }}>
-                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-              </svg>
+              <img
+                src="https://upload.odishaaspirants.com/oalogo.png"
+                alt="Odisha Aspirants Logo"
+                width={36}
+                height={36}
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  objectFit: 'contain',
+                  flexShrink: 0
+                }}
+              />
               Odisha Aspirants
             </div>
             <span style={{
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              color: '#475569',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              color: '#0b4ca3',
               textTransform: 'uppercase',
-              letterSpacing: '2px',
+              letterSpacing: '1.5px',
               marginTop: '6px',
               display: 'block'
             }}>

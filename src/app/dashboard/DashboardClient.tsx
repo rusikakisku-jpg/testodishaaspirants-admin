@@ -16,6 +16,8 @@ import {
   Plus,
   ExternalLink,
   Layers,
+  Menu,
+  X,
 } from 'lucide-react';
 import { fetchJobsApi, fetchPyqsApi, fetchSyllabusApi, fetchNotesApi } from '@/lib/api';
 
@@ -67,7 +69,10 @@ export default function DashboardClient() {
   const validTabs: TabType[] = ['overview', 'jobs', 'admit', 'key', 'result', 'exams', 'syllabus', 'pyq', 'notes', 'settings'];
   const activeTab: TabType = tabParam && validTabs.includes(tabParam) ? tabParam : 'overview';
 
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const handleTabChange = (tab: TabType) => {
+    setMobileMenuOpen(false);
     if (tab === 'overview') {
       router.push('/dashboard');
     } else {
@@ -277,17 +282,66 @@ export default function DashboardClient() {
   const resultsList = jobs.filter((j) => j.category === 'result');
 
   return (
-    <div style={{ display: 'flex', height: '100vh', width: '100vw', background: '#f8fafc', color: '#0f172a', fontFamily: "'Outfit', sans-serif", overflow: 'hidden' }}>
+    <div style={{ display: 'flex', height: '100vh', width: '100vw', background: '#f8fafc', color: '#0f172a', fontFamily: "'Outfit', sans-serif", overflow: 'hidden', position: 'relative' }}>
+      {/* Off-canvas mobile backdrop overlay */}
+      <div
+        className={`sidebar-overlay ${mobileMenuOpen ? 'active' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+
       {/* Sidebar */}
-      <aside style={{ width: '270px', background: '#0f172a', color: '#ffffff', display: 'flex', flexDirection: 'column', flexShrink: 0, boxShadow: '4px 0 20px rgba(15, 23, 42, 0.05)' }}>
-        <div style={{ padding: '1.5rem', borderBottom: '1px solid #1e293b', display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #0b4ca3 0%, #ff7a00 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, color: 'white', fontSize: '1.1rem' }}>
-            OA
+      <aside
+        className={`admin-sidebar ${mobileMenuOpen ? 'open' : ''}`}
+        style={{
+          width: '270px',
+          background: '#0f172a',
+          color: '#ffffff',
+          display: 'flex',
+          flexDirection: 'column',
+          flexShrink: 0,
+          boxShadow: '4px 0 20px rgba(15, 23, 42, 0.05)',
+          height: '100%',
+        }}
+      >
+        <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid #1e293b', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <img
+              src="https://upload.odishaaspirants.com/oalogo.png"
+              alt="Odisha Aspirants Logo"
+              width={34}
+              height={34}
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '50%',
+                objectFit: 'contain',
+                flexShrink: 0,
+              }}
+            />
+            <div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: "'Poppins', sans-serif", color: '#ffffff' }}>Odisha Aspirants</div>
+              <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Standalone Admin</div>
+            </div>
           </div>
-          <div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 800, fontFamily: "'Poppins', sans-serif", color: '#ffffff' }}>Odisha Aspirants</div>
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1px' }}>Standalone Admin</div>
-          </div>
+          <button
+            className="sidebar-close-btn"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label="Close sidebar"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#94a3b8',
+              cursor: 'pointer',
+              padding: '6px',
+              borderRadius: '6px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <X style={{ width: '20px', height: '20px' }} />
+          </button>
         </div>
 
         <nav style={{ flex: 1, padding: '1.25rem 0.75rem', overflowY: 'auto' }}>
@@ -552,9 +606,38 @@ export default function DashboardClient() {
 
       {/* Main Content */}
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-        <header style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', padding: '1rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <h1 style={{ fontSize: '1.3rem', fontWeight: 800, margin: 0, fontFamily: "'Poppins', sans-serif", color: '#0f172a' }}>
+        <header style={{
+          background: '#ffffff',
+          borderBottom: '1px solid #e2e8f0',
+          padding: 'clamp(0.75rem, 2vw, 1rem) clamp(1rem, 2.5vw, 2rem)',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexShrink: 0,
+          gap: '12px',
+          flexWrap: 'wrap'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <button
+              className="mobile-toggle-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              style={{
+                background: '#f1f5f9',
+                border: '1px solid #e2e8f0',
+                borderRadius: '8px',
+                padding: '6px 10px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#0b4ca3',
+              }}
+            >
+              <Menu style={{ width: '20px', height: '20px' }} />
+            </button>
+
+            <h1 style={{ fontSize: 'clamp(1rem, 3.5vw, 1.3rem)', fontWeight: 800, margin: 0, fontFamily: "'Poppins', sans-serif", color: '#0f172a' }}>
               {activeTab === 'overview' && 'Dashboard Overview'}
               {activeTab === 'jobs' && 'Latest Jobs Management'}
               {activeTab === 'admit' && 'Admit Cards Management'}
@@ -566,55 +649,55 @@ export default function DashboardClient() {
               {activeTab === 'notes' && 'Study Notes Management'}
               {activeTab === 'settings' && 'Portal Settings'}
             </h1>
-            <span style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', fontSize: '0.75rem', fontWeight: 800, padding: '3px 10px', borderRadius: '99px' }}>
+            <span className="desktop-only-badge" style={{ background: '#f0fdf4', color: '#16a34a', border: '1px solid #bbf7d0', fontSize: '0.75rem', fontWeight: 800, padding: '3px 10px', borderRadius: '99px' }}>
               STANDALONE ADMIN
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <a
               href="https://odishaaspirants.pages.dev"
               target="_blank"
               rel="noopener noreferrer"
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '8px 14px',
+                gap: '5px',
+                padding: '7px 12px',
                 borderRadius: '8px',
                 border: '1px solid #e2e8f0',
                 background: '#ffffff',
                 color: '#0b4ca3',
-                fontSize: '0.85rem',
+                fontSize: '0.82rem',
                 fontWeight: 700,
                 textDecoration: 'none',
               }}
             >
-              <ExternalLink style={{ width: '15px', height: '15px' }} /> Public Portal
+              <ExternalLink style={{ width: '14px', height: '14px' }} /> Public Portal
             </a>
 
             <button
               onClick={() => handleOpenAddModal()}
               style={{
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '8px 16px',
+                gap: '5px',
+                padding: '7px 14px',
                 borderRadius: '8px',
                 border: 'none',
                 background: '#0b4ca3',
                 color: '#ffffff',
-                fontSize: '0.85rem',
+                fontSize: '0.82rem',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
             >
-              <Plus style={{ width: '16px', height: '16px' }} /> Add Entry
+              <Plus style={{ width: '15px', height: '15px' }} /> Add Entry
             </button>
           </div>
         </header>
 
-        <div style={{ flex: 1, padding: '2rem', overflowY: 'auto' }}>
+        <div style={{ flex: 1, padding: 'clamp(1rem, 2.5vw, 2rem)', overflowY: 'auto' }}>
           {jobMsg && (
             <div style={{ background: '#d1fae5', border: '1px solid #a7f3d0', color: '#065f46', padding: '12px 18px', borderRadius: '10px', fontWeight: 700, fontSize: '0.9rem', marginBottom: '1.5rem' }}>
               ✅ {jobMsg}
@@ -623,7 +706,7 @@ export default function DashboardClient() {
 
           {activeTab === 'overview' && (
             <>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 150px), 1fr))', gap: '1rem', marginBottom: '2rem' }}>
                 <div
                   onClick={() => handleTabChange('jobs')}
                   style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)', cursor: 'pointer', transition: 'transform 0.15s' }}
@@ -669,32 +752,127 @@ export default function DashboardClient() {
                 </div>
               </div>
 
-              <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1.25rem 0', fontFamily: "'Poppins', sans-serif" }}>Recent Posts Log</h2>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+              <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: 'clamp(1rem, 2.5vw, 1.5rem)', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1rem 0', fontFamily: "'Poppins', sans-serif" }}>Recent Posts Log</h2>
+                <div className="oa-table-container">
+                  <table className="oa-table">
+                    <thead>
+                      <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                        <th style={{ padding: '10px 14px', textAlign: 'left' }}>Board</th>
+                        <th style={{ padding: '10px 14px', textAlign: 'left' }}>Title</th>
+                        <th style={{ padding: '10px 14px', textAlign: 'left' }}>Category</th>
+                        <th style={{ padding: '10px 14px', textAlign: 'center' }}>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {jobs.slice(0, 7).map((j) => (
+                        <tr key={j.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '12px 14px', fontWeight: 700 }}>{j.board}</td>
+                          <td style={{ padding: '12px 14px' }}>{j.title}</td>
+                          <td style={{ padding: '12px 14px' }}>
+                            <span style={{ textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 800, padding: '3px 8px', borderRadius: '6px', background: '#eff6ff', color: '#0b4ca3' }}>
+                              {j.category}
+                            </span>
+                          </td>
+                          <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                            <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditModal(j)}
+                                title="Edit Entry"
+                                style={{
+                                  border: '1px solid #93c5fd',
+                                  background: '#eff6ff',
+                                  color: '#1d4ed8',
+                                  borderRadius: '6px',
+                                  padding: '5px 10px',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 700,
+                                  transition: 'all 0.15s ease',
+                                }}
+                              >
+                                <EditIconSvg />
+                                <span>Edit</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteJob(j.id)}
+                                title="Delete Entry"
+                                style={{
+                                  border: '1px solid #fca5a5',
+                                  background: '#fee2e2',
+                                  color: '#dc2626',
+                                  borderRadius: '6px',
+                                  padding: '5px 10px',
+                                  cursor: 'pointer',
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '5px',
+                                  fontSize: '0.8rem',
+                                  fontWeight: 700,
+                                  transition: 'all 0.15s ease',
+                                }}
+                              >
+                                <TrashIconSvg />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+
+          {(activeTab === 'jobs' || activeTab === 'admit' || activeTab === 'key' || activeTab === 'result') && (
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: 'clamp(1rem, 2.5vw, 1.5rem)', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '10px', flexWrap: 'wrap' }}>
+                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+                  {activeTab === 'jobs' && 'Latest Jobs (Vacancies)'}
+                  {activeTab === 'admit' && 'Admit Cards'}
+                  {activeTab === 'key' && 'Answer Keys'}
+                  {activeTab === 'result' && 'Results & Merit Lists'}
+                </h2>
+                <button
+                  onClick={() => handleOpenAddModal(activeTab === 'jobs' ? 'vacancy' : (activeTab as any))}
+                  style={{ padding: '8px 14px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                >
+                  <Plus style={{ width: '16px', height: '16px' }} /> Add Entry
+                </button>
+              </div>
+
+              <div className="oa-table-container">
+                <table className="oa-table">
                   <thead>
                     <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                      <th style={{ padding: '10px 14px', textAlign: 'left' }}>Board</th>
-                      <th style={{ padding: '10px 14px', textAlign: 'left' }}>Title</th>
-                      <th style={{ padding: '10px 14px', textAlign: 'left' }}>Category</th>
-                      <th style={{ padding: '10px 14px', textAlign: 'center' }}>Actions</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>ID</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Title</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Publish Date</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Last Date</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'center' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {jobs.slice(0, 7).map((j) => (
-                      <tr key={j.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '12px 14px', fontWeight: 700 }}>{j.board}</td>
-                        <td style={{ padding: '12px 14px' }}>{j.title}</td>
-                        <td style={{ padding: '12px 14px' }}>
-                          <span style={{ textTransform: 'uppercase', fontSize: '0.75rem', fontWeight: 800, padding: '3px 8px', borderRadius: '6px', background: '#eff6ff', color: '#0b4ca3' }}>
-                            {j.category}
-                          </span>
-                        </td>
+                    {(activeTab === 'jobs' ? vacanciesList : activeTab === 'admit' ? admitCardsList : activeTab === 'key' ? answerKeysList : resultsList).map((item) => (
+                      <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: 700, color: '#64748b' }}>#{item.id}</td>
+                        <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
+                        <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                        <td style={{ padding: '12px 14px' }}>{item.publishDate}</td>
+                        <td style={{ padding: '12px 14px' }}>{item.lastDate}</td>
                         <td style={{ padding: '12px 14px', textAlign: 'center' }}>
                           <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                             <button
                               type="button"
-                              onClick={() => handleOpenEditModal(j)}
+                              onClick={() => handleOpenEditModal(item)}
                               title="Edit Entry"
                               style={{
                                 border: '1px solid #93c5fd',
@@ -716,7 +894,7 @@ export default function DashboardClient() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleDeleteJob(j.id)}
+                              onClick={() => handleDeleteJob(item.id)}
                               title="Delete Entry"
                               style={{
                                 border: '1px solid #fca5a5',
@@ -743,97 +921,6 @@ export default function DashboardClient() {
                   </tbody>
                 </table>
               </div>
-            </>
-          )}
-
-          {(activeTab === 'jobs' || activeTab === 'admit' || activeTab === 'key' || activeTab === 'result') && (
-            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
-                  {activeTab === 'jobs' && 'Latest Jobs (Vacancies)'}
-                  {activeTab === 'admit' && 'Admit Cards'}
-                  {activeTab === 'key' && 'Answer Keys'}
-                  {activeTab === 'result' && 'Results & Merit Lists'}
-                </h2>
-                <button
-                  onClick={() => handleOpenAddModal(activeTab === 'jobs' ? 'vacancy' : (activeTab as any))}
-                  style={{ padding: '8px 14px', background: '#0b4ca3', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-                >
-                  <Plus style={{ width: '16px', height: '16px' }} /> Add Entry
-                </button>
-              </div>
-
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>ID</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Title</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Publish Date</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Last Date</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(activeTab === 'jobs' ? vacanciesList : activeTab === 'admit' ? admitCardsList : activeTab === 'key' ? answerKeysList : resultsList).map((item) => (
-                    <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: 700, color: '#64748b' }}>#{item.id}</td>
-                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
-                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
-                      <td style={{ padding: '12px 14px' }}>{item.publishDate}</td>
-                      <td style={{ padding: '12px 14px' }}>{item.lastDate}</td>
-                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditModal(item)}
-                            title="Edit Entry"
-                            style={{
-                              border: '1px solid #93c5fd',
-                              background: '#eff6ff',
-                              color: '#1d4ed8',
-                              borderRadius: '6px',
-                              padding: '5px 10px',
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              transition: 'all 0.15s ease',
-                            }}
-                          >
-                            <EditIconSvg />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteJob(item.id)}
-                            title="Delete Entry"
-                            style={{
-                              border: '1px solid #fca5a5',
-                              background: '#fee2e2',
-                              color: '#dc2626',
-                              borderRadius: '6px',
-                              padding: '5px 10px',
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '5px',
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              transition: 'all 0.15s ease',
-                            }}
-                          >
-                            <TrashIconSvg />
-                            <span>Delete</span>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
             </div>
           )}
 
@@ -854,105 +941,111 @@ export default function DashboardClient() {
           )}
 
           {activeTab === 'syllabus' && (
-            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: 'clamp(1rem, 2.5vw, 1.5rem)', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '10px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
                   Exam Syllabus Catalog ({syllabusList.length})
                 </h2>
               </div>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Exam / Post Title</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>PDF File</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {syllabusList.map((item, idx) => (
-                    <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
-                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
-                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
-                          View PDF &rarr;
-                        </a>
-                      </td>
+              <div className="oa-table-container">
+                <table className="oa-table">
+                  <thead>
+                    <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Exam / Post Title</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'center' }}>PDF File</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {syllabusList.map((item, idx) => (
+                      <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
+                        <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                        <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                          <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
+                            View PDF &rarr;
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
           {activeTab === 'pyq' && (
-            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: 'clamp(1rem, 2.5vw, 1.5rem)', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '10px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
                   Previous Year Question Papers ({pyqs.length})
                 </h2>
               </div>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Paper Title</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Exam Year</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>Download</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pyqs.map((item, idx) => (
-                    <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
-                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
-                      <td style={{ padding: '12px 14px' }}>{item.year || '2025'}</td>
-                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
-                          Download &rarr;
-                        </a>
-                      </td>
+              <div className="oa-table-container">
+                <table className="oa-table">
+                  <thead>
+                    <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Board</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Paper Title</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Exam Year</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'center' }}>Download</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {pyqs.map((item, idx) => (
+                      <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.board}</td>
+                        <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                        <td style={{ padding: '12px 14px' }}>{item.year || '2025'}</td>
+                        <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                          <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
+                            Download &rarr;
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
           {activeTab === 'notes' && (
-            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: 'clamp(1rem, 2.5vw, 1.5rem)', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', gap: '10px', flexWrap: 'wrap' }}>
                 <h2 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
                   Study Notes &amp; Material ({notes.length})
                 </h2>
               </div>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
-                <thead>
-                  <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Subject</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'left' }}>Topic / Note Title</th>
-                    <th style={{ padding: '12px 14px', textAlign: 'center' }}>Resource</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {notes.map((item, idx) => (
-                    <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.subject || 'General Studies'}</td>
-                      <td style={{ padding: '12px 14px' }}>{item.title}</td>
-                      <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                        <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
-                          Open Note &rarr;
-                        </a>
-                      </td>
+              <div className="oa-table-container">
+                <table className="oa-table">
+                  <thead>
+                    <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Subject</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'left' }}>Topic / Note Title</th>
+                      <th style={{ padding: '12px 14px', textAlign: 'center' }}>Resource</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {notes.map((item, idx) => (
+                      <tr key={item.id || idx} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                        <td style={{ padding: '12px 14px', fontWeight: 700 }}>{item.subject || 'General Studies'}</td>
+                        <td style={{ padding: '12px 14px' }}>{item.title}</td>
+                        <td style={{ padding: '12px 14px', textAlign: 'center' }}>
+                          <a href={item.downloadUrl || '#'} target="_blank" rel="noopener noreferrer" style={{ color: '#0b4ca3', fontWeight: 700, textDecoration: 'none' }}>
+                            Open Note &rarr;
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
 
           {activeTab === 'settings' && (
-            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '2rem', maxWidth: '700px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
+            <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: 'clamp(1.25rem, 3vw, 2rem)', maxWidth: '700px', boxShadow: '0 2px 8px rgba(0,0,0,0.02)' }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: '0 0 1.5rem 0', fontFamily: "'Poppins', sans-serif" }}>
                 Portal Settings &amp; Alert Ticker
               </h2>
@@ -995,10 +1088,10 @@ export default function DashboardClient() {
 
       {/* JOB ADD / EDIT MODAL */}
       {showJobModal && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
-          <div style={{ background: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '650px', padding: '2rem', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', maxHeight: '90vh', overflowY: 'auto' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(0.5rem, 2.5vw, 1.5rem)' }}>
+          <div style={{ background: '#ffffff', borderRadius: '18px', width: '100%', maxWidth: '650px', padding: 'clamp(1.25rem, 4vw, 2rem)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', maxHeight: '92vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
+              <h2 style={{ fontSize: 'clamp(1.05rem, 3vw, 1.2rem)', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif" }}>
                 {editingJobId !== null ? '✏️ Edit Notification Entry' : '➕ Add New Notification Entry'}
               </h2>
               <button
@@ -1006,20 +1099,20 @@ export default function DashboardClient() {
                   setShowJobModal(false);
                   setEditingJobId(null);
                 }}
-                style={{ border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '50%', width: '30px', height: '30px', cursor: 'pointer', fontWeight: 800 }}
+                style={{ border: 'none', background: '#f1f5f9', color: '#64748b', borderRadius: '50%', width: '32px', height: '32px', cursor: 'pointer', fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleSaveJobSubmit}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+              <div className="modal-form-grid">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Category</label>
                   <select
                     value={jobForm.category}
                     onChange={(e) => setJobForm({ ...jobForm, category: e.target.value as any })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                   >
                     <option value="vacancy">Latest Job / Vacancy</option>
                     <option value="admit">Admit Card</option>
@@ -1033,7 +1126,7 @@ export default function DashboardClient() {
                   <select
                     value={jobForm.board}
                     onChange={(e) => setJobForm({ ...jobForm, board: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                   >
                     <option value="OSSC">OSSC (Staff Selection)</option>
                     <option value="OPSC">OPSC (Public Service)</option>
@@ -1054,11 +1147,11 @@ export default function DashboardClient() {
                   placeholder="e.g. OSSC CGL 2026 Recruitment Online Form"
                   value={jobForm.title}
                   onChange={(e) => setJobForm({ ...jobForm, title: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+              <div className="modal-form-grid">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Vacancies Count</label>
                   <input
@@ -1066,7 +1159,7 @@ export default function DashboardClient() {
                     placeholder="e.g. 595 Posts"
                     value={jobForm.vacancies}
                     onChange={(e) => setJobForm({ ...jobForm, vacancies: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                   />
                 </div>
 
@@ -1077,19 +1170,19 @@ export default function DashboardClient() {
                     placeholder="e.g. Any Graduate Degree"
                     value={jobForm.qualification}
                     onChange={(e) => setJobForm({ ...jobForm, qualification: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+              <div className="modal-form-grid">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Publish / Update Date</label>
                   <input
                     type="date"
                     value={jobForm.publishDate}
                     onChange={(e) => setJobForm({ ...jobForm, publishDate: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                   />
                 </div>
 
@@ -1099,18 +1192,18 @@ export default function DashboardClient() {
                     type="date"
                     value={jobForm.lastDate}
                     onChange={(e) => setJobForm({ ...jobForm, lastDate: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+              <div className="modal-form-grid">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Status Tag</label>
                   <select
                     value={jobForm.status}
                     onChange={(e) => setJobForm({ ...jobForm, status: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
                   >
                     <option value="Active Now">Active Now</option>
                     <option value="Admit Card Live">Admit Card Live</option>
@@ -1128,7 +1221,7 @@ export default function DashboardClient() {
                     placeholder="e.g. Apply Online / Download"
                     value={jobForm.ctaText}
                     onChange={(e) => setJobForm({ ...jobForm, ctaText: e.target.value })}
-                    style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
@@ -1140,7 +1233,7 @@ export default function DashboardClient() {
                   placeholder="https://ossc.gov.in/..."
                   value={jobForm.ctaUrl}
                   onChange={(e) => setJobForm({ ...jobForm, ctaUrl: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                 />
               </div>
 
@@ -1151,11 +1244,11 @@ export default function DashboardClient() {
                   placeholder="https://ossc.gov.in/notification.pdf"
                   value={jobForm.notificationUrl}
                   onChange={(e) => setJobForm({ ...jobForm, notificationUrl: e.target.value })}
-                  style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => {
