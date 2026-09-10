@@ -61,6 +61,259 @@ const TrashIconSvg = () => (
   </svg>
 );
 
+// Built-in TinyMCE-styled Rich Text Editor Component
+function TinyMceEditor({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+}) {
+  const [isCodeMode, setIsCodeMode] = useState(false);
+  const editorRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (editorRef.current && !isCodeMode) {
+      if (document.activeElement !== editorRef.current && editorRef.current.innerHTML !== value) {
+        editorRef.current.innerHTML = value || '';
+      }
+    }
+  }, [value, isCodeMode]);
+
+  const executeCmd = (cmd: string, val: string = '') => {
+    if (isCodeMode) return;
+    document.execCommand(cmd, false, val);
+    if (editorRef.current) {
+      onChange(editorRef.current.innerHTML);
+    }
+  };
+
+  const insertTable = () => {
+    if (isCodeMode) return;
+    const tableHtml = `
+      <table style="width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.88rem; border: 1px solid #cbd5e1;">
+        <thead>
+          <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
+            <th style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: left;">Paper / Subject</th>
+            <th style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">Questions</th>
+            <th style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">Marks</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding: 8px 10px; border: 1px solid #cbd5e1;">General Studies Paper-I</td>
+            <td style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">100 MCQs</td>
+            <td style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">200 Marks</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 10px; border: 1px solid #cbd5e1;">General Studies Paper-II (CSAT)</td>
+            <td style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">80 MCQs</td>
+            <td style="padding: 8px 10px; border: 1px solid #cbd5e1; text-align: center;">200 Marks</td>
+          </tr>
+        </tbody>
+      </table>
+    `;
+    document.execCommand('insertHTML', false, tableHtml);
+    if (editorRef.current) {
+      onChange(editorRef.current.innerHTML);
+    }
+  };
+
+  const insertLink = () => {
+    if (isCodeMode) return;
+    const url = prompt('Enter URL for link (e.g. https://...):');
+    if (url) {
+      executeCmd('createLink', url);
+    }
+  };
+
+  return (
+    <div style={{ border: '1px solid #cbd5e1', borderRadius: '10px', overflow: 'hidden', background: '#ffffff', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+      {/* TinyMCE-styled Toolbar */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '4px',
+        flexWrap: 'wrap',
+        padding: '6px 8px',
+        background: '#f8fafc',
+        borderBottom: '1px solid #e2e8f0',
+        userSelect: 'none',
+      }}>
+        {/* Bold, Italic, Underline, Strike */}
+        <button
+          type="button"
+          onClick={() => executeCmd('bold')}
+          title="Bold"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 800, fontSize: '0.82rem', cursor: 'pointer' }}
+        >
+          B
+        </button>
+        <button
+          type="button"
+          onClick={() => executeCmd('italic')}
+          title="Italic"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontStyle: 'italic', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+        >
+          I
+        </button>
+        <button
+          type="button"
+          onClick={() => executeCmd('underline')}
+          title="Underline"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', textDecoration: 'underline', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+        >
+          U
+        </button>
+        <button
+          type="button"
+          onClick={() => executeCmd('strikeThrough')}
+          title="Strikethrough"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', textDecoration: 'line-through', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+        >
+          S
+        </button>
+
+        <span style={{ height: '18px', width: '1px', background: '#cbd5e1', margin: '0 3px' }} />
+
+        {/* Headings */}
+        <button
+          type="button"
+          onClick={() => executeCmd('formatBlock', '<h2>')}
+          title="Heading 2"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer', color: '#0b4ca3' }}
+        >
+          H2
+        </button>
+        <button
+          type="button"
+          onClick={() => executeCmd('formatBlock', '<h3>')}
+          title="Heading 3"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 800, fontSize: '0.78rem', cursor: 'pointer', color: '#0b4ca3' }}
+        >
+          H3
+        </button>
+        <button
+          type="button"
+          onClick={() => executeCmd('formatBlock', '<p>')}
+          title="Paragraph"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+        >
+          P
+        </button>
+
+        <span style={{ height: '18px', width: '1px', background: '#cbd5e1', margin: '0 3px' }} />
+
+        {/* Lists */}
+        <button
+          type="button"
+          onClick={() => executeCmd('insertUnorderedList')}
+          title="Bullet List"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+        >
+          • Bullets
+        </button>
+        <button
+          type="button"
+          onClick={() => executeCmd('insertOrderedList')}
+          title="Numbered List"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+        >
+          1. Numbers
+        </button>
+
+        <span style={{ height: '18px', width: '1px', background: '#cbd5e1', margin: '0 3px' }} />
+
+        {/* Table, Link, Quote, Clear */}
+        <button
+          type="button"
+          onClick={insertTable}
+          title="Insert Marks Table"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+        >
+          📊 Table
+        </button>
+        <button
+          type="button"
+          onClick={insertLink}
+          title="Insert Hyperlink"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer' }}
+        >
+          🔗 Link
+        </button>
+        <button
+          type="button"
+          onClick={() => executeCmd('removeFormat')}
+          title="Clear Formatting"
+          style={{ padding: '4px 8px', border: '1px solid #cbd5e1', background: '#ffffff', borderRadius: '5px', fontWeight: 700, fontSize: '0.78rem', cursor: 'pointer', color: '#dc2626' }}
+        >
+          Clear
+        </button>
+
+        <div style={{ marginLeft: 'auto' }}>
+          <button
+            type="button"
+            onClick={() => setIsCodeMode(!isCodeMode)}
+            style={{
+              padding: '4px 8px',
+              border: isCodeMode ? '1px solid #0b4ca3' : '1px solid #cbd5e1',
+              background: isCodeMode ? '#0b4ca3' : '#ffffff',
+              color: isCodeMode ? '#ffffff' : '#334155',
+              borderRadius: '5px',
+              fontWeight: 700,
+              fontSize: '0.74rem',
+              cursor: 'pointer',
+            }}
+          >
+            {isCodeMode ? '👁️ Visual Editor' : '&lt;/&gt; Code View'}
+          </button>
+        </div>
+      </div>
+
+      {/* Editor Content Area */}
+      {isCodeMode ? (
+        <textarea
+          rows={9}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Enter or paste raw HTML description here..."
+          style={{
+            width: '100%',
+            padding: '12px 14px',
+            border: 'none',
+            outline: 'none',
+            fontSize: '0.86rem',
+            fontFamily: 'monospace',
+            background: '#0f172a',
+            color: '#f8fafc',
+            boxSizing: 'border-box',
+            minHeight: '220px',
+            resize: 'vertical',
+          }}
+        />
+      ) : (
+        <div
+          ref={editorRef}
+          contentEditable
+          suppressContentEditableWarning
+          onInput={(e) => onChange(e.currentTarget.innerHTML)}
+          style={{
+            minHeight: '220px',
+            maxHeight: '360px',
+            overflowY: 'auto',
+            padding: '12px 14px',
+            outline: 'none',
+            fontSize: '0.92rem',
+            lineHeight: '1.6',
+            color: '#0f172a',
+            background: '#ffffff',
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 export default function DashboardClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -120,22 +373,12 @@ export default function DashboardClient() {
   const [syllabusBoardFilter, setSyllabusBoardFilter] = useState('All');
   const [syllabusForm, setSyllabusForm] = useState({
     title: '',
-    slug: '',
-    board: 'OSSC',
-    boardFull: 'Odisha Staff Selection Commission',
-    update_year: '2026',
-    vacancies: '--',
-    qualification: 'Any Graduate / 12th Pass',
-    publishDate: '2026-06-15',
-    lastDate: '2026-07-20',
-    pattern: 'Written Exam / CBT + Certificate Verification',
-    description: '',
-    syllabusHtml: '',
-    datesHtml: '',
-    feeHtml: '',
+    subtitle: '',
+    descriptionHtml: '',
+    author: 'Odisha Aspirants',
     downloadUrl: '',
-    ctaUrl: '#',
-    is_published: 1,
+    ctaUrl: '',
+    officialUrl: '',
   });
 
   useEffect(() => {
@@ -340,47 +583,27 @@ export default function DashboardClient() {
     setEditingSyllabusId(null);
     setSyllabusForm({
       title: '',
-      slug: '',
-      board: 'OSSC',
-      boardFull: 'Odisha Staff Selection Commission',
-      update_year: '2026',
-      vacancies: '--',
-      qualification: 'Any Graduate / 12th Pass',
-      publishDate: new Date().toISOString().split('T')[0],
-      lastDate: '2026-07-20',
-      pattern: 'Stage-I (Written Exam / CBT) + Stage-II (Document Verification)',
-      description: 'Official recruitment advertisement and examination syllabus covering General Studies, Reasoning, Odia & English Language, and Post-specific topics.',
-      syllabusHtml: '',
-      datesHtml: '',
-      feeHtml: '',
-      downloadUrl: '#',
-      ctaUrl: '#',
-      is_published: 1,
+      subtitle: '',
+      descriptionHtml: '',
+      author: 'Odisha Aspirants',
+      downloadUrl: '',
+      ctaUrl: '',
+      officialUrl: '',
     });
     setShowSyllabusModal(true);
   };
 
   const handleOpenEditSyllabusModal = (item: any) => {
     setEditingSyllabusId(item.id);
-    const itemSlug = item.slug || getJobSlug(item);
+    const existingDesc = item.syllabusHtml || item.description || '';
     setSyllabusForm({
       title: item.title || '',
-      slug: itemSlug,
-      board: item.board || 'OSSC',
-      boardFull: item.boardFull || item.board || 'Odisha Staff Selection Commission',
-      update_year: item.update_year || item.year || '2026',
-      vacancies: item.vacancies || '--',
-      qualification: item.qualification || 'Any Graduate',
-      publishDate: item.publishDate || '2026-06-15',
-      lastDate: item.lastDate || '2026-07-20',
-      pattern: item.pattern || 'Written Exam / CBT + Certificate Verification',
-      description: item.description || item.overview || '',
-      syllabusHtml: item.syllabusHtml || '',
-      datesHtml: item.datesHtml || '',
-      feeHtml: item.feeHtml || '',
-      downloadUrl: item.downloadUrl || item.pdf_name || item.notificationUrl || '#',
-      ctaUrl: item.ctaUrl || '#',
-      is_published: item.is_published !== undefined ? item.is_published : 1,
+      subtitle: item.subtitle || item.description || item.overview || '',
+      descriptionHtml: existingDesc,
+      author: item.author || 'Odisha Aspirants',
+      downloadUrl: item.downloadUrl || item.pdf_name || item.notificationUrl || '',
+      ctaUrl: item.ctaUrl || '',
+      officialUrl: item.officialUrl || '',
     });
     setShowSyllabusModal(true);
   };
@@ -388,118 +611,118 @@ export default function DashboardClient() {
   const handleSaveSyllabusSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    const targetSlug =
-      (syllabusForm.slug && syllabusForm.slug.trim()) ||
-      getJobSlug({
-        id: Number(editingSyllabusId) || Date.now(),
-        board: syllabusForm.board,
-        title: syllabusForm.title.replace(/\s*syllabus\s*$/i, '').trim(),
-      });
+    const cleanTitle = syllabusForm.title.trim();
+    const existingItem = syllabusList.find((s) => String(s.id) === String(editingSyllabusId));
 
-    const defaultSyllabusHtml =
-      syllabusForm.syllabusHtml && syllabusForm.syllabusHtml.trim().length > 0
-        ? syllabusForm.syllabusHtml
-        : `
-<div class="syllabus-content">
-  <p><strong>Official Selection Process &amp; Pattern for ${syllabusForm.board} ${syllabusForm.title}:</strong></p>
-  <ul class="spec-list" style="margin-top: 8px; margin-bottom: 12px;">
-    <li><strong>Stage 1 (Written Exam / CBT):</strong> Objective Multiple Choice Questions (MCQs) covering General Studies, Odia &amp; English Language, Arithmetic, and Post-specific topics.</li>
-    <li><strong>Stage 2 (Skill / Practical Test):</strong> Practical test / Computer Skill Test as prescribed for the post.</li>
-    <li><strong>Stage 3 (Document Verification):</strong> Verification of original educational marksheets, caste category, and identity certificates.</li>
-  </ul>
-  <p style="font-size: 0.86rem; color: #64748b; margin: 6px 0 0 0;">
-    <em>Negative Marking: 0.25 marks deduction for each incorrect answer where applicable. Refer to official notification PDF link for detailed subject syllabus.</em>
-  </p>
-</div>
-    `.trim();
+    // Auto-generate or preserve URL slug
+    const derivedSlug = cleanTitle
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)+/g, '');
+    const targetSlug = existingItem?.slug || derivedSlug || `syllabus-${Date.now()}`;
+
+    // Auto-detect or preserve conducting board
+    const upperTitle = cleanTitle.toUpperCase();
+    let board = existingItem?.board || 'OSSC';
+    let boardFull = existingItem?.boardFull || 'Odisha Staff Selection Commission';
+
+    if (upperTitle.includes('OPSC')) {
+      board = 'OPSC';
+      boardFull = 'Odisha Public Service Commission';
+    } else if (upperTitle.includes('OSSSC')) {
+      board = 'OSSSC';
+      boardFull = 'Odisha Sub-ordinate Staff Selection Commission';
+    } else if (upperTitle.includes('POLICE')) {
+      board = 'Police';
+      boardFull = 'Odisha Police Recruitment Board';
+    } else if (upperTitle.includes('WCD') || upperTitle.includes('ANGANWADI')) {
+      board = 'WCD Odisha';
+      boardFull = 'Women & Child Development Department, Odisha';
+    } else if (upperTitle.includes('RRB') || upperTitle.includes('RAILWAY')) {
+      board = 'RRB';
+      boardFull = 'Railway Recruitment Board';
+    } else if (upperTitle.includes('SSC')) {
+      board = 'SSC';
+      boardFull = 'Staff Selection Commission';
+    }
+
+    const defaultDescriptionHtml =
+      syllabusForm.descriptionHtml && syllabusForm.descriptionHtml.trim().length > 0
+        ? syllabusForm.descriptionHtml
+        : `<p>Official examination syllabus and selection scheme for ${board} ${cleanTitle}. Refer to official PDF guidelines for details.</p>`;
+
+    const savedSyllabusItem = {
+      id: editingSyllabusId || Date.now(),
+      title: cleanTitle,
+      subtitle: syllabusForm.subtitle,
+      author: syllabusForm.author || 'Odisha Aspirants',
+      slug: targetSlug,
+      board: board,
+      boardFull: boardFull,
+      update_year: existingItem?.update_year || '2026',
+      year: existingItem?.year || '2026',
+      vacancies: existingItem?.vacancies || '--',
+      qualification: existingItem?.qualification || 'Any Graduate / 12th Pass',
+      publishDate: existingItem?.publishDate || new Date().toISOString().split('T')[0],
+      lastDate: existingItem?.lastDate || '2026-07-20',
+      pattern: existingItem?.pattern || 'Written Exam / CBT + Certificate Verification',
+      description: syllabusForm.subtitle || `Official examination syllabus and pattern for ${board} ${cleanTitle}.`,
+      overview: syllabusForm.subtitle || `Official examination syllabus and pattern for ${board} ${cleanTitle}.`,
+      syllabusHtml: defaultDescriptionHtml,
+      datesHtml: existingItem?.datesHtml || '',
+      feeHtml: existingItem?.feeHtml || '',
+      downloadUrl: syllabusForm.downloadUrl || '#',
+      pdf_name: syllabusForm.downloadUrl || '#',
+      ctaUrl: syllabusForm.ctaUrl || '#',
+      officialUrl: syllabusForm.officialUrl || '#',
+      is_published: 1,
+      link: `/articles/${targetSlug}`,
+      created_at: existingItem?.created_at || new Date().toISOString().replace('T', ' ').substring(0, 19),
+    };
 
     let updatedList: any[];
-
     if (editingSyllabusId !== null) {
       updatedList = syllabusList.map((s) => {
         if (String(s.id) === String(editingSyllabusId) || (s.slug && s.slug === targetSlug)) {
-          return {
-            ...s,
-            title: syllabusForm.title,
-            slug: targetSlug,
-            board: syllabusForm.board,
-            boardFull: syllabusForm.boardFull,
-            update_year: syllabusForm.update_year,
-            year: syllabusForm.update_year,
-            vacancies: syllabusForm.vacancies,
-            qualification: syllabusForm.qualification,
-            publishDate: syllabusForm.publishDate,
-            lastDate: syllabusForm.lastDate,
-            pattern: syllabusForm.pattern,
-            description: syllabusForm.description,
-            syllabusHtml: defaultSyllabusHtml,
-            datesHtml: syllabusForm.datesHtml,
-            feeHtml: syllabusForm.feeHtml,
-            downloadUrl: syllabusForm.downloadUrl,
-            pdf_name: syllabusForm.downloadUrl,
-            ctaUrl: syllabusForm.ctaUrl,
-            is_published: syllabusForm.is_published,
-            link: `/articles/${targetSlug}`,
-          };
+          return { ...s, ...savedSyllabusItem };
         }
         return s;
       });
-      setJobMsg(`Syllabus catalog & article post updated live at /articles/${targetSlug}!`);
+      setJobMsg(`Syllabus updated successfully! Live at /articles/${targetSlug}`);
     } else {
-      const newSyllabus = {
-        id: Date.now(),
-        title: syllabusForm.title,
-        slug: targetSlug,
-        board: syllabusForm.board,
-        boardFull: syllabusForm.boardFull,
-        update_year: syllabusForm.update_year,
-        year: syllabusForm.update_year,
-        vacancies: syllabusForm.vacancies,
-        qualification: syllabusForm.qualification,
-        publishDate: syllabusForm.publishDate,
-        lastDate: syllabusForm.lastDate,
-        pattern: syllabusForm.pattern,
-        description: syllabusForm.description,
-        syllabusHtml: defaultSyllabusHtml,
-        datesHtml: syllabusForm.datesHtml,
-        feeHtml: syllabusForm.feeHtml,
-        downloadUrl: syllabusForm.downloadUrl,
-        pdf_name: syllabusForm.downloadUrl,
-        ctaUrl: syllabusForm.ctaUrl,
-        is_published: syllabusForm.is_published,
-        link: `/articles/${targetSlug}`,
-        created_at: new Date().toISOString().replace('T', ' ').substring(0, 19),
-      };
-      updatedList = [newSyllabus, ...syllabusList];
-      setJobMsg(`New syllabus & article details post published live at /articles/${targetSlug}!`);
+      updatedList = [savedSyllabusItem, ...syllabusList];
+      setJobMsg(`New syllabus published successfully! Live at /articles/${targetSlug}`);
     }
 
     setSyllabusList(updatedList);
 
-    // Sync corresponding job entry so /articles/${slug} displays the full article post!
-    const cleanJobTitle = syllabusForm.title.replace(/\s*syllabus\s*$/i, '').trim();
+    // Sync to jobs array so /articles/${targetSlug} displays full article post
+    const cleanJobTitle = cleanTitle.replace(/\s*syllabus\s*$/i, '').trim();
     const matchingJob: any = {
       id: editingSyllabusId || Date.now(),
       title: cleanJobTitle,
+      subtitle: syllabusForm.subtitle,
+      author: syllabusForm.author || 'Odisha Aspirants',
       slug: targetSlug,
-      board: syllabusForm.board,
-      boardFull: syllabusForm.boardFull,
-      vacancies: syllabusForm.vacancies || '--',
-      qualification: syllabusForm.qualification || 'Any Graduate',
-      publishDate: syllabusForm.publishDate,
-      lastDate: syllabusForm.lastDate,
+      board: board,
+      boardFull: boardFull,
+      vacancies: existingItem?.vacancies || '--',
+      qualification: existingItem?.qualification || 'Any Graduate',
+      publishDate: existingItem?.publishDate || new Date().toISOString().split('T')[0],
+      lastDate: existingItem?.lastDate || '2026-07-20',
       category: 'vacancy',
       status: 'Active Now',
       statusClass: 'status-active',
-      overview: syllabusForm.description || `Official recruitment advertisement and examination syllabus for ${syllabusForm.board} ${cleanJobTitle}.`,
-      eligibilityHtml: `<p>Candidate must possess minimum educational qualification of ${syllabusForm.qualification}.</p>`,
-      datesHtml: syllabusForm.datesHtml || `<p>Application Start Date: ${syllabusForm.publishDate}<br />Last Date: ${syllabusForm.lastDate}</p>`,
-      feeHtml: syllabusForm.feeHtml || '<p>General/SEBC: Refer Notification | SC/ST/PwD: Exempted</p>',
-      syllabusHtml: defaultSyllabusHtml,
+      overview: syllabusForm.subtitle || `Official recruitment syllabus for ${board} ${cleanJobTitle}.`,
+      eligibilityHtml: `<p>Candidate must possess required qualification. Refer official notification for details.</p>`,
+      datesHtml: `<p>Application Start Date: ${new Date().toISOString().split('T')[0]}<br />Last Date: 2026-07-20</p>`,
+      feeHtml: '<p>General/SEBC: Refer Notification | SC/ST/PwD: Exempted</p>',
+      syllabusHtml: defaultDescriptionHtml,
       applyHtml: '<p>Apply online through the official examination portal before the last date.</p>',
       ctaText: 'Apply Online',
       ctaUrl: syllabusForm.ctaUrl || '#',
       notificationUrl: syllabusForm.downloadUrl || '#',
+      officialUrl: syllabusForm.officialUrl || '#',
     };
 
     let updatedJobs = jobs;
@@ -520,7 +743,7 @@ export default function DashboardClient() {
     }
     setJobs(updatedJobs);
 
-    // Persist both in localStorage
+    // Persist in localStorage
     try {
       localStorage.setItem('oa_admin_syllabus_list', JSON.stringify(updatedList));
       localStorage.setItem('oa_admin_jobs_list', JSON.stringify(updatedJobs));
@@ -1828,14 +2051,19 @@ export default function DashboardClient() {
         </div>
       )}
 
-      {/* SYLLABUS ADD / EDIT MODAL */}
+      {/* SYLLABUS ADD / EDIT MODAL - Streamlined to Title, Subtitle, TinyMCE Description, Author & Important Links */}
       {showSyllabusModal && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(0.5rem, 2.5vw, 1.5rem)' }}>
-          <div style={{ background: '#ffffff', borderRadius: '18px', width: '100%', maxWidth: '650px', padding: 'clamp(1.25rem, 4vw, 2rem)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', maxHeight: '92vh', overflowY: 'auto' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h2 style={{ fontSize: 'clamp(1.05rem, 3vw, 1.2rem)', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {editingSyllabusId !== null ? '✏️ Edit Syllabus Entry' : '➕ Add Exam Syllabus'}
-              </h2>
+          <div style={{ background: '#ffffff', borderRadius: '18px', width: '100%', maxWidth: '760px', padding: 'clamp(1.25rem, 3.5vw, 2rem)', boxShadow: '0 20px 40px rgba(0,0,0,0.2)', maxHeight: '92vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', paddingBottom: '0.85rem', borderBottom: '1px solid #e2e8f0' }}>
+              <div>
+                <h2 style={{ fontSize: 'clamp(1.05rem, 3vw, 1.25rem)', fontWeight: 800, color: '#0f172a', margin: 0, fontFamily: "'Poppins', sans-serif", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  {editingSyllabusId !== null ? '✏️ Edit Syllabus' : '➕ Add Exam Syllabus'}
+                </h2>
+                <p style={{ margin: '3px 0 0 0', fontSize: '0.8rem', color: '#64748b' }}>
+                  Title, subtitle, TinyMCE rich description, author, and important links.
+                </p>
+              </div>
               <button
                 onClick={() => {
                   setShowSyllabusModal(false);
@@ -1848,202 +2076,112 @@ export default function DashboardClient() {
             </div>
 
             <form onSubmit={handleSaveSyllabusSubmit}>
-              <div className="modal-form-grid">
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Conducting Board</label>
-                  <select
-                    value={syllabusForm.board}
-                    onChange={(e) => {
-                      const b = e.target.value;
-                      const bFull = b === 'OPSC' ? 'Odisha Public Service Commission' : b === 'OSSSC' ? 'Odisha Sub-ordinate Staff Selection Commission' : b === 'Police' ? 'Odisha Police Recruitment Board' : b === 'OSSC' ? 'Odisha Staff Selection Commission' : `${b} Recruitment`;
-                      setSyllabusForm({ ...syllabusForm, board: b, boardFull: bFull });
-                    }}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                  >
-                    <option value="OSSC">OSSC (Staff Selection)</option>
-                    <option value="OPSC">OPSC (Public Service)</option>
-                    <option value="OSSSC">OSSSC (Sub-ordinate)</option>
-                    <option value="Police">Odisha Police</option>
-                    <option value="WCD Odisha">WCD Odisha (Women &amp; Child Dev)</option>
-                    <option value="RRB">Railway (RRB)</option>
-                    <option value="SSC">Staff Selection (SSC)</option>
-                    <option value="Other">Other Odisha Board</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Revision / Exam Year</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. 2026"
-                    value={syllabusForm.update_year}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, update_year: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Exam / Post Title</label>
+              {/* 1. Title */}
+              <div style={{ marginBottom: '1.1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '5px' }}>
+                  Title <span style={{ color: '#dc2626' }}>*</span>
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Anganwadi Helper – 2 Posts / OSSC CGL Exam Syllabus"
+                  placeholder="e.g. Odisha Civil Services (OCS) Syllabus 2026 / Anganwadi Helper Exam Syllabus"
                   value={syllabusForm.title}
-                  onChange={(e) => {
-                    const newTitle = e.target.value;
-                    const autoSlug = newTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-                    setSyllabusForm({
-                      ...syllabusForm,
-                      title: newTitle,
-                      slug: editingSyllabusId ? syllabusForm.slug : autoSlug,
-                    });
-                  }}
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  onChange={(e) => setSyllabusForm({ ...syllabusForm, title: e.target.value })}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.92rem', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>
-                  Frontend Article Details URL Slug (e.g. anganwadi-helper-2-posts)
+              {/* 2. Subtitle */}
+              <div style={{ marginBottom: '1.1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '5px' }}>
+                  Subtitle
                 </label>
-                <div style={{ display: 'flex', alignItems: 'center', background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '0 10px' }}>
-                  <span style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 600 }}>/articles/</span>
-                  <input
-                    type="text"
-                    placeholder="anganwadi-helper-2-posts"
-                    value={syllabusForm.slug}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-') })}
-                    style={{ width: '100%', padding: '9px 6px', border: 'none', background: 'transparent', fontSize: '0.88rem', outline: 'none' }}
-                  />
-                </div>
-                <span style={{ fontSize: '0.74rem', color: '#0b4ca3', marginTop: '3px', display: 'block', fontWeight: 600 }}>
-                  💡 Frontend /syllabus card par click karne par ye article details post open hoga.
-                </span>
-              </div>
-
-              <div className="modal-form-grid">
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Total Vacancies</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 2 Posts / 595 Posts"
-                    value={syllabusForm.vacancies}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, vacancies: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Educational Qualification</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 10th / 12th Pass / Any Graduate"
-                    value={syllabusForm.qualification}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, qualification: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                  />
-                </div>
-              </div>
-
-              <div className="modal-form-grid">
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Publish / Start Date</label>
-                  <input
-                    type="date"
-                    value={syllabusForm.publishDate}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, publishDate: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Last Date to Apply</label>
-                  <input
-                    type="date"
-                    value={syllabusForm.lastDate}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, lastDate: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Short Information / Article Overview</label>
                 <textarea
                   rows={2}
-                  placeholder="Summary shown in the Short Information box of the article..."
-                  value={syllabusForm.description}
-                  onChange={(e) => setSyllabusForm({ ...syllabusForm, description: e.target.value })}
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box', resize: 'vertical' }}
+                  placeholder="e.g. Complete official syllabus breakdown, exam pattern, subject-wise marking scheme, and preparation guidelines."
+                  value={syllabusForm.subtitle}
+                  onChange={(e) => setSyllabusForm({ ...syllabusForm, subtitle: e.target.value })}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.9rem', boxSizing: 'border-box', resize: 'vertical' }}
                 />
               </div>
 
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Selection Scheme / Exam Stages</label>
+              {/* 3. Description in TinyMCE */}
+              <div style={{ marginBottom: '1.1rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '5px' }}>
+                  <label style={{ fontSize: '0.85rem', fontWeight: 700, color: '#1e293b' }}>
+                    Description (TinyMCE Rich Text Editor)
+                  </label>
+                  <span style={{ fontSize: '0.74rem', color: '#0b4ca3', fontWeight: 700 }}>
+                    WYSIWYG Visual &amp; HTML Code Supported
+                  </span>
+                </div>
+                <TinyMceEditor
+                  value={syllabusForm.descriptionHtml}
+                  onChange={(newHtml) => setSyllabusForm({ ...syllabusForm, descriptionHtml: newHtml })}
+                />
+              </div>
+
+              {/* 4. Author */}
+              <div style={{ marginBottom: '1.1rem' }}>
+                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 700, color: '#1e293b', marginBottom: '5px' }}>
+                  Author
+                </label>
                 <input
                   type="text"
-                  placeholder="e.g. Stage 1 (Written Exam / CBT) + Stage 2 (Skill Test) + Stage 3 (Document Verification)"
-                  value={syllabusForm.pattern}
-                  onChange={(e) => setSyllabusForm({ ...syllabusForm, pattern: e.target.value })}
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
+                  placeholder="e.g. Odisha Aspirants Team"
+                  value={syllabusForm.author}
+                  onChange={(e) => setSyllabusForm({ ...syllabusForm, author: e.target.value })}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.9rem', boxSizing: 'border-box' }}
                 />
               </div>
 
-              <div style={{ marginBottom: '1rem' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                  <label style={{ fontSize: '0.82rem', fontWeight: 700, color: '#1e293b' }}>
-                    Exam Syllabus &amp; Subject Breakdown (Rendered in Article Post)
-                  </label>
-                  <span style={{ fontSize: '0.72rem', color: '#0b4ca3', fontWeight: 700 }}>Shows in Exam Syllabus Box</span>
+              {/* 5. Important Links */}
+              <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px 16px', marginBottom: '1.25rem' }}>
+                <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#0f172a', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  ⭐ Important Links
                 </div>
-                <textarea
-                  rows={4}
-                  placeholder="Detailed syllabus topics (Odia, English, General Awareness, Mathematics, Computer, Negative Marking, Qualifying marks)..."
-                  value={syllabusForm.syllabusHtml}
-                  onChange={(e) => setSyllabusForm({ ...syllabusForm, syllabusHtml: e.target.value })}
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box', resize: 'vertical' }}
-                />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
+                      Download Syllabus PDF URL
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://... or /syllabus/sample.pdf"
+                      value={syllabusForm.downloadUrl}
+                      onChange={(e) => setSyllabusForm({ ...syllabusForm, downloadUrl: e.target.value })}
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
+                      Apply Online URL
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://..."
+                      value={syllabusForm.ctaUrl}
+                      onChange={(e) => setSyllabusForm({ ...syllabusForm, ctaUrl: e.target.value })}
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 700, color: '#475569', marginBottom: '4px' }}>
+                      Official Website URL
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://opsc.gov.in or https://ossc.gov.in"
+                      value={syllabusForm.officialUrl}
+                      onChange={(e) => setSyllabusForm({ ...syllabusForm, officialUrl: e.target.value })}
+                      style={{ width: '100%', padding: '8px 12px', borderRadius: '7px', border: '1px solid #cbd5e1', fontSize: '0.85rem', boxSizing: 'border-box' }}
+                    />
+                  </div>
+                </div>
               </div>
 
-              <div className="modal-form-grid">
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Apply Online / Direct Portal URL</label>
-                  <input
-                    type="text"
-                    placeholder="https://..."
-                    value={syllabusForm.ctaUrl}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, ctaUrl: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                  />
-                </div>
-
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Official Syllabus Notification PDF URL</label>
-                  <input
-                    type="text"
-                    placeholder="https://... or /syllabus/sample.pdf"
-                    value={syllabusForm.downloadUrl}
-                    onChange={(e) => setSyllabusForm({ ...syllabusForm, downloadUrl: e.target.value })}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem', boxSizing: 'border-box' }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginTop: '0.85rem' }}>
-                <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 700, color: '#1e293b', marginBottom: '4px' }}>Visibility Status</label>
-                <select
-                  value={syllabusForm.is_published}
-                  onChange={(e) => setSyllabusForm({ ...syllabusForm, is_published: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '9px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.88rem' }}
-                >
-                  <option value={1}>Published (Visible on Frontend /syllabus &amp; /articles)</option>
-                  <option value={0}>Draft (Hidden)</option>
-                </select>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0', flexWrap: 'wrap' }}>
+              {/* Action Buttons */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', paddingTop: '1rem', borderTop: '1px solid #e2e8f0', flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => {
