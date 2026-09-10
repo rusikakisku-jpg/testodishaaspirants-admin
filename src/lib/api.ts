@@ -27,6 +27,8 @@ export async function fetchJobsApi(category?: string) {
         status: row.status || 'Active Now',
         category: row.category,
         overview: row.overview || '',
+        subtitle: row.subtitle || row.overview || '',
+        author: row.author || 'Odisha Aspirants',
         eligibilityHtml: row.eligibility_html || '',
         datesHtml: row.dates_html || '',
         feeHtml: row.fee_html || '',
@@ -35,6 +37,7 @@ export async function fetchJobsApi(category?: string) {
         ctaText: row.cta_text || 'Apply Online',
         ctaUrl: row.cta_url || '#',
         notificationUrl: row.notification_url || '#',
+        officialUrl: row.official_url || row.officialUrl || '',
       }));
     }
   } catch (err) {
